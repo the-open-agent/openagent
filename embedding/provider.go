@@ -22,11 +22,17 @@ type EmbeddingProvider interface {
 	QueryVector(text string, ctx context.Context) ([]float32, error)
 }
 
-func GetEmbeddingProvider(typ string, subType string, clientSecret string) (EmbeddingProvider, error) {
+func GetEmbeddingProvider(typ string, subType string, clientId string, clientSecret string) (EmbeddingProvider, error) {
 	var p EmbeddingProvider
 	var err error
 	if typ == "OpenAI" {
 		p, err = NewOpenAiEmbeddingProvider(subType, clientSecret)
+	} else if typ == "Hugging Face" {
+		p, err = NewHuggingFaceEmbeddingProvider(subType, clientSecret)
+	} else if typ == "Cohere" {
+		p, err = NewCohereEmbeddingProvider(subType, clientSecret)
+	} else if typ == "Ernie" {
+		p, err = NewErnieEmbeddingProvider(subType, clientId, clientSecret)
 	}
 
 	if err != nil {
