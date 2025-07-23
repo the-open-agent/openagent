@@ -70,40 +70,8 @@ export function deleteTemplate(template) {
   }).then(res => res.json());
 }
 
-export function deployTemplate(deploymentData) {
-  return fetch(`${Setting.ServerUrl}/api/deploy-template`, {
-    method: "POST",
-    credentials: "include",
-    headers: {
-      "Accept-Language": Setting.getAcceptLanguage(),
-    },
-    body: JSON.stringify(deploymentData),
-  }).then(res => res.json());
-}
-
-export function deleteDeployment(deploymentData) {
-  return fetch(`${Setting.ServerUrl}/api/delete-deployment`, {
-    method: "POST",
-    credentials: "include",
-    headers: {
-      "Accept-Language": Setting.getAcceptLanguage(),
-    },
-    body: JSON.stringify(deploymentData),
-  }).then(res => res.json());
-}
-
 export function getK8sStatus() {
   return fetch(`${Setting.ServerUrl}/api/get-k8s-status`, {
-    method: "GET",
-    credentials: "include",
-    headers: {
-      "Accept-Language": Setting.getAcceptLanguage(),
-    },
-  }).then(res => res.json());
-}
-
-export function getDeploymentStatus(owner, name) {
-  return fetch(`${Setting.ServerUrl}/api/get-deployment-status?id=${owner}/${encodeURIComponent(name)}`, {
     method: "GET",
     credentials: "include",
     headers: {
