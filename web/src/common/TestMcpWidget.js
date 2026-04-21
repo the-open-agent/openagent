@@ -13,13 +13,12 @@
 // limitations under the License.
 
 import React from "react";
-import {Button, Col, Input, Row} from "antd";
+import {Button, Col, Row} from "antd";
 import * as Setting from "../Setting";
 import i18next from "i18next";
 import * as ProviderBackend from "../backend/ProviderBackend";
 import {checkProvider} from "./ProviderWidget";
-
-const {TextArea} = Input;
+import Editor from "./Editor";
 
 function buildDefaultMcpTestJson(provider) {
   if (provider.mcpTools && provider.mcpTools.length > 0) {
@@ -47,14 +46,30 @@ class TestMcpWidget extends React.Component {
   }
 
   componentDidMount() {
-    const {provider, onUpdateProvider} = this.props;
-    if (provider && provider.category === "Agent" && provider.type === "MCP") {
-      if (!provider.testContent || provider.testContent.trim() === "") {
-        const def = buildDefaultMcpTestJson(provider);
-        if (onUpdateProvider) {
-          onUpdateProvider("testContent", def);
-        }
+    this.syncFromProvider(this.props.provider, null);
+  }
+
+  componentDidUpdate(prevProps) {
+    const {provider} = this.props;
+    if (provider !== prevProps.provider) {
+      this.syncFromProvider(provider, prevProps.provider);
+    }
+  }
+
+  syncFromProvider(provider, prevProvider) {
+    const {onUpdateProvider} = this.props;
+    if (!provider || provider.category !== "Agent" || provider.type !== "MCP") {
+      return;
+    }
+    if (!provider.testContent || provider.testContent.trim() === "") {
+      const def = buildDefaultMcpTestJson(provider);
+      if (onUpdateProvider) {
+        onUpdateProvider("testContent", def);
       }
+    }
+    const prevSummary = prevProvider ? prevProvider.resultSummary : null;
+    if (provider.resultSummary && provider.resultSummary !== prevSummary) {
+      this.setState({testResult: provider.resultSummary});
     }
   }
 
@@ -80,6 +95,7 @@ class TestMcpWidget extends React.Component {
         const out = typeof res.data === "string" ? res.data : JSON.stringify(res.data, null, 2);
         this.setState({testResult: out});
         Setting.showMessage("success", i18next.t("general:Success"));
+        await ProviderBackend.updateProvider(provider.owner, provider.name, {...provider, resultSummary: out, errorText: ""});
       } else {
         Setting.showMessage("error", res.msg || i18next.t("general:Failed to save"));
       }
@@ -104,11 +120,12 @@ class TestMcpWidget extends React.Component {
             {Setting.getLabel(i18next.t("provider:Provider test"), i18next.t("provider:MCP test JSON - Tooltip"))} :
           </Col>
           <Col span={10} >
-            <Input.TextArea
-              rows={4}
+            <Editor
               value={provider.testContent}
-              placeholder='{"tool":"server__toolName","arguments":{}}'
-              onChange={e => {onUpdateProvider("testContent", e.target.value);}}
+              lang="json"
+              height="150px"
+              dark
+              onChange={value => {onUpdateProvider("testContent", value);}}
             />
           </Col>
           <Col span={6} >
@@ -126,11 +143,15 @@ class TestMcpWidget extends React.Component {
         {this.state.testResult ? (
           <Row style={{marginTop: "10px"}}>
             <Col span={2}></Col>
-            <Col span={20}>
-              <div style={{border: "1px solid #d9d9d9", borderRadius: "6px", padding: "10px", backgroundColor: "#fafafa"}}>
-                <div><strong>{i18next.t("provider:MCP tool result")}:</strong></div>
-                <TextArea autoSize={{minRows: 4, maxRows: 16}} value={this.state.testResult} readOnly style={{marginTop: "5px", fontFamily: "monospace", fontSize: "12px"}} />
-              </div>
+            <Col span={10}>
+              <div style={{marginBottom: "5px"}}><strong>{i18next.t("provider:MCP tool result")}:</strong></div>
+              <Editor
+                value={this.state.testResult}
+                lang="text"
+                height="150px"
+                dark
+                readOnly
+              />
             </Col>
           </Row>
         ) : null}
