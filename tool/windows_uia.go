@@ -15,7 +15,6 @@
 package tool
 
 import (
-	"github.com/the-open-agent/openagent/agent/builtin_tool"
 	windowsuia "github.com/the-open-agent/openagent/tool/windows_uia"
 )
 
@@ -26,6 +25,6 @@ func NewWindowsUiaTool(_ Config) (*WindowsUiaTool, error) {
 	return &WindowsUiaTool{}, nil
 }
 
-func (t *WindowsUiaTool) BuiltinTools() []builtin_tool.BuiltinTool {
+func (t *WindowsUiaTool) BuiltinTools() []BuiltinTool {
 	return windowsuia.BuiltinTools()
 }
