@@ -80,33 +80,9 @@ export function deleteProvider(provider) {
   }).then(res => Setting.handleFetchResponse(res));
 }
 
-export function refreshMcpTools(provider) {
-  const newProvider = Setting.deepCopy(provider);
-  return fetch(`${Setting.ServerUrl}/api/refresh-mcp-tools`, {
-    method: "POST",
-    credentials: "include",
-    headers: {
-      "Accept-Language": Setting.getAcceptLanguage(),
-    },
-    body: JSON.stringify(newProvider),
-  }).then(res => Setting.handleFetchResponse(res));
-}
-
 export function testTool(provider) {
   const newProvider = Setting.deepCopy(provider);
   return fetch(`${Setting.ServerUrl}/api/test-tool`, {
-    method: "POST",
-    credentials: "include",
-    headers: {
-      "Accept-Language": Setting.getAcceptLanguage(),
-    },
-    body: JSON.stringify(newProvider),
-  }).then(res => Setting.handleFetchResponse(res));
-}
-
-export function testMcpProvider(provider) {
-  const newProvider = Setting.deepCopy(provider);
-  return fetch(`${Setting.ServerUrl}/api/test-mcp-provider`, {
     method: "POST",
     credentials: "include",
     headers: {
