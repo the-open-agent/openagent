@@ -91,13 +91,3 @@ export function testTool(provider) {
     body: JSON.stringify(newProvider),
   }).then(res => Setting.handleFetchResponse(res));
 }
-
-export function setChatWebhook(id) {
-  return fetch(`${Setting.ServerUrl}/api/set-chat-webhook?id=${encodeURIComponent(id)}`, {
-    method: "POST",
-    credentials: "include",
-    headers: {
-      "Accept-Language": Setting.getAcceptLanguage(),
-    },
-  }).then(res => Setting.handleFetchResponse(res));
-}
