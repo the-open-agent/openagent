@@ -32,8 +32,8 @@ func TestUpdateVectors(t *testing.T) {
 	}
 
 	for _, vector := range vectors {
-		if vector.Text != "" && vector.Size == 0 {
-			vector.Size, err = model.GetTokenSize("text-davinci-003", vector.Text)
+		if vector.Text != "" && (vector.TokenCount == 0 || vector.Price == 0) {
+			vector.TokenCount, err = model.GetTokenSize("text-davinci-003", vector.Text)
 			if err != nil {
 				panic(err)
 			}
