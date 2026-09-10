@@ -79,6 +79,7 @@ function getNavTree(): NavNode {
         leaf("/comments", i18next.t("general:Comments")),
         leaf("/resources", i18next.t("general:Resources")),
         leaf("/usages", i18next.t("general:Usages")),
+        leaf("/bounties", i18next.t("bounty:Bounties")),
         leaf("/visitors", i18next.t("general:Visitors")),
         leaf("/sysinfo", i18next.t("general:System Info")),
         leaf("/migration", i18next.t("general:Migration")),

@@ -65,6 +65,8 @@ func main() {
 	go object.InitCommitRecordsTask()
 	go object.InitMessageTransactionRetry()
 	go object.InitNotificationSender()
+	object.ResetInterruptedBounties()
+	go object.InitBountyRadar()
 	controllers.InitWeixinClawPipeMonitors()
 
 	beego.SetStaticPath("/swagger", conf.GetSharedPath("swagger"))
