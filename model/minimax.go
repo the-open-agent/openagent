@@ -39,6 +39,7 @@ https://platform.minimaxi.com/docs/guides/pricing-paygo
 | Model                    | Input Price         | Output Price         |
 |--------------------------|---------------------|----------------------|
 | MiniMax-M3               | 4 CNY/1M tokens     | 16 CNY/1M tokens     |
+| MiniMax-M3.1-Flash       | 1 CNY/1M tokens     | 4 CNY/1M tokens      |
 | MiniMax-M2.7             | 1 CNY/1M tokens     | 7 CNY/1M tokens      |
 | MiniMax-M2.7-highspeed   | 1 CNY/1M tokens     | 7 CNY/1M tokens      |
 | MiniMax-M2.5             | 1 CNY/1M tokens     | 7 CNY/1M tokens      |
@@ -56,6 +57,7 @@ func (p *MiniMaxModelProvider) calculatePrice(modelResult *ModelResult, lang str
 	price := 0.0
 	priceTable := map[string][2]float64{
 		"MiniMax-M3":             {0.004, 0.016},
+		"MiniMax-M3.1-Flash":     {0.001, 0.004},
 		"MiniMax-M2.7":           {0.001, 0.007},
 		"MiniMax-M2.7-highspeed": {0.001, 0.007},
 		"MiniMax-M2.5":           {0.001, 0.007},
