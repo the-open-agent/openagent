@@ -134,7 +134,7 @@ Connect every major LLM provider and switch between them per conversation — no
 |:-------------------------|:----------------------------------------------------------------------------------------------|
 | **Document Ingestion**   | Upload PDFs, Word docs, Excel sheets, and more — chunked, embedded, and indexed automatically |
 | **Semantic Search**      | Retrieves the most relevant passages from your knowledge base before each LLM response        |
-| **Pluggable Embeddings** | OpenAI, Azure, Gemini, Qwen, Cohere, Jina, HuggingFace, local models, and more                |
+| **Pluggable Embeddings** | OpenAI, Azure, Gemini, Qwen, Cohere, Jina, AssetFeed, HuggingFace, local models, and more                |
 | **Isolated Stores**      | Organise knowledge into separate stores; assign them per chat or per application              |
 
 ---

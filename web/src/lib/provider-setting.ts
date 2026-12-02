@@ -204,6 +204,10 @@ export function getOtherProviderInfo() {
         logo: `${StaticBaseUrl}/img/social_jina.png`,
         url: "https://jina.ai/",
       },
+      "AssetFeed": {
+        logo: "https://assetfeed.com/favicon.svg",
+        url: "https://assetfeed.com/models",
+      },
       "Word2Vec": {
         logo: `${StaticBaseUrl}/img/social_local.jpg`,
         url: "",
@@ -630,6 +634,7 @@ export function getProviderTypeOptions(category) {
         {id: "Alibaba Cloud", name: "Alibaba Cloud"},
         {id: "Tencent Cloud", name: "Tencent Cloud"},
         {id: "Jina", name: "Jina"},
+        {id: "AssetFeed", name: "AssetFeed"},
         {id: "Word2Vec", name: "Word2Vec"},
       ]
     );
@@ -1345,6 +1350,10 @@ export function getEmbeddingSubTypeOptions(type) {
       {id: "jina-embeddings-v2-base-en", name: "jina-embeddings-v2-base-en"},
       {id: "jina-embeddings-v2-base-de", name: "jina-embeddings-v2-base-de"},
       {id: "jina-embeddings-v2-base-code", name: "jina-embeddings-v2-base-code"},
+    ];
+  } else if (type === "AssetFeed") {
+    return [
+      {id: "assetfeed/assetfeed-embed-v1", name: "assetfeed/assetfeed-embed-v1"},
     ];
   } else if (type === "Word2Vec") {
     return [
