@@ -34,11 +34,12 @@ func NewMiniMaxModelProvider(subType string, groupID string, apiKey string, temp
 
 func (p *MiniMaxModelProvider) GetPricing() string {
 	return `URL:
-https://platform.minimaxi.com/docs/guides/pricing-paygo
+https://platform.minimax.cn/docs/pricing/overview
 
 | Model                    | Input Price         | Output Price         |
 |--------------------------|---------------------|----------------------|
-| MiniMax-M3               | 4 CNY/1M tokens     | 16 CNY/1M tokens     |
+| MiniMax-M3 (<= 512K)     | 2.1 CNY/1M tokens   | 8.4 CNY/1M tokens    |
+| MiniMax-M3 (> 512K)      | 4.2 CNY/1M tokens   | 16.8 CNY/1M tokens   |
 | MiniMax-M3.1-Flash       | 1 CNY/1M tokens     | 4 CNY/1M tokens      |
 | MiniMax-M2.7             | 1 CNY/1M tokens     | 7 CNY/1M tokens      |
 | MiniMax-M2.7-highspeed   | 1 CNY/1M tokens     | 7 CNY/1M tokens      |
@@ -56,7 +57,7 @@ https://platform.minimaxi.com/docs/guides/pricing-paygo
 func (p *MiniMaxModelProvider) calculatePrice(modelResult *ModelResult, lang string) error {
 	price := 0.0
 	priceTable := map[string][2]float64{
-		"MiniMax-M3":             {0.004, 0.016},
+		"MiniMax-M3":             {0.0021, 0.0084},
 		"MiniMax-M3.1-Flash":     {0.001, 0.004},
 		"MiniMax-M2.7":           {0.001, 0.007},
 		"MiniMax-M2.7-highspeed": {0.001, 0.007},
@@ -71,6 +72,9 @@ func (p *MiniMaxModelProvider) calculatePrice(modelResult *ModelResult, lang str
 	// The older MiniMax-M1 / MiniMax-Text-01 models no longer have a published pay-as-you-go
 	// rate, so they report price = 0 instead of failing the request.
 	if priceItem, ok := priceTable[p.subType]; ok {
+		if p.subType == "MiniMax-M3" && modelResult.PromptTokenCount > 512000 {
+			priceItem = [2]float64{0.0042, 0.0168}
+		}
 		inputPrice := getPrice(modelResult.PromptTokenCount, priceItem[0])
 		outputPrice := getPrice(modelResult.ResponseTokenCount, priceItem[1])
 		price = inputPrice + outputPrice
