@@ -38,6 +38,7 @@ https://platform.minimax.cn/docs/pricing/overview
 
 | Model                    | Input Price         | Output Price         |
 |--------------------------|---------------------|----------------------|
+| MiniMax-M4               | 5 CNY/1M tokens     | 20 CNY/1M tokens     |
 | MiniMax-M3 (<= 512K)     | 2.1 CNY/1M tokens   | 8.4 CNY/1M tokens    |
 | MiniMax-M3 (> 512K)      | 4.2 CNY/1M tokens   | 16.8 CNY/1M tokens   |
 | MiniMax-M3.1-Flash       | 1 CNY/1M tokens     | 4 CNY/1M tokens      |
@@ -57,6 +58,7 @@ https://platform.minimax.cn/docs/pricing/overview
 func (p *MiniMaxModelProvider) calculatePrice(modelResult *ModelResult, lang string) error {
 	price := 0.0
 	priceTable := map[string][2]float64{
+		"MiniMax-M4":             {0.005, 0.02},
 		"MiniMax-M3":             {0.0021, 0.0084},
 		"MiniMax-M3.1-Flash":     {0.001, 0.004},
 		"MiniMax-M2.7":           {0.001, 0.007},
