@@ -73,6 +73,7 @@ func TestGetContextLength(t *testing.T) {
 		{"qwen3.8-max", 1000000},
 		{"kimi-k3", 1048576},
 		{"glm-5.3", 1048576},
+		{"MiniMax-M4", 1048576},
 		{"MiniMax-M3", 1048576},
 		{"doubao-seed-2-1-pro-260915", 1048576},
 		// Amazon Bedrock model IDs are passed through as sub-types

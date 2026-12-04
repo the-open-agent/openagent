@@ -233,7 +233,7 @@ func getContextLength(typ string) int {
 		}
 		return 8192
 	} else if strings.Contains(typ, "minimax") {
-		if strings.Contains(typ, "m3") {
+		if strings.Contains(typ, "m3") || strings.Contains(typ, "m4") {
 			return 1048576
 		}
 		return 204800
