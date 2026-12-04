@@ -992,6 +992,7 @@ export function getModelSubTypeOptions(type) {
     ];
   } else if (type === "MiniMax") {
     return [
+      {id: "MiniMax-M4", name: "MiniMax-M4"},
       {id: "MiniMax-M3", name: "MiniMax-M3"},
       {id: "MiniMax-M3.1-Flash", name: "MiniMax-M3.1-Flash"},
       {id: "MiniMax-M2.7", name: "MiniMax-M2.7"},
