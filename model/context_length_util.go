@@ -304,6 +304,8 @@ func getContextLength(typ string) int {
 			return 16384
 		}
 		return 131072
+	} else if strings.Contains(typ, "schematron") {
+		return 128000
 	}
 	return 4096
 }
