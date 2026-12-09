@@ -93,6 +93,20 @@ p, store-admin, *, /api/get-usage-heatmap, deny
 p, store-admin, *, /api/get-visitors, deny
 p, store-admin, *, /api/add-resource, deny
 p, store-admin, *, /api/update-resource, deny
+p, store-admin, *, /api/get-bounties, deny
+p, store-admin, *, /api/get-bounty, deny
+p, store-admin, *, /api/update-bounty, deny
+p, store-admin, *, /api/add-bounty, deny
+p, store-admin, *, /api/delete-bounty, deny
+p, store-admin, *, /api/scan-bounties, deny
+p, store-admin, *, /api/evaluate-bounty, deny
+p, store-admin, *, /api/start-bounty-work, deny
+p, store-admin, *, /api/cancel-bounty-work, deny
+p, store-admin, *, /api/run-bounty-tests, deny
+p, store-admin, *, /api/submit-bounty, deny
+p, store-admin, *, /api/mark-bounty-paid, deny
+p, store-admin, *, /api/get-bounty-setting, deny
+p, store-admin, *, /api/update-bounty-setting, deny
 
 p, user, *, /api/update-account, allow
 p, user, *, /api/get-chats, allow
@@ -158,6 +172,7 @@ p, anonymous, *, /api/get-signin-options, allow
 p, anonymous, *, /api/get-built-in-site, allow
 p, anonymous, *, /api/is-session-duplicated, allow
 p, anonymous, *, /api/chat-webhook/*, allow
+p, anonymous, *, /api/get-bounty-ledger, allow
 
 g, admin, user
 g, store-admin, user

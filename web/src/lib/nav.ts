@@ -184,6 +184,7 @@ export function getNavGroups(account: Account | null | undefined, site?: any, fo
         {key: "/comments", label: i18next.t("general:Comments")},
         {key: "/resources", label: i18next.t("general:Resources")},
         {key: "/usages", label: i18next.t("general:Usages")},
+        ...(Setting.isGlobalAdminUser(account) ? [{key: "/bounties", label: i18next.t("bounty:Bounties")}] : []),
         {key: "/visitors", label: i18next.t("general:Visitors")},
         {key: "/sysinfo", label: i18next.t("general:System Info")},
         {key: "/migration", label: i18next.t("general:Migration")},

@@ -85,6 +85,7 @@ export default function App() {
       <Routes>
         <Route path="/callback" element={<AuthCallback />} />
         <Route path="/signin" element={<RedirectIfSignedIn><SigninPage /></RedirectIfSignedIn>} />
+        <Route path="/bounty-ledger" element={page("BountyLedgerPage")} />
 
         {/* the chat takes the whole pane, without the console padding and footer */}
         <Route element={<RequireAuth><AppLayout fullBleed /></RequireAuth>}>
@@ -127,6 +128,9 @@ export default function App() {
           <Route path="/providers/:providerName" element={page("ProviderEditPage")} />
           <Route path="/pipes" element={page("PipeListPage")} />
           <Route path="/pipes/:pipeName" element={page("PipeEditPage")} />
+          <Route path="/bounties" element={page("BountyListPage")} />
+          <Route path="/bounties/:bountyName" element={page("BountyEditPage")} />
+          <Route path="/bounty-setting" element={page("BountySettingPage")} />
           <Route path="/skills" element={page("SkillListPage")} />
           <Route path="/skills/:skillName" element={page("SkillEditPage")} />
           <Route path="/tools" element={page("ToolListPage")} />
