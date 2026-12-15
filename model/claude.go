@@ -122,7 +122,11 @@ func (p *ClaudeModelProvider) QueryText(question string, writer io.Writer, histo
 	messages := []anthropic.MessageParam{}
 	for i := len(history) - 1; i >= 0; i-- {
 		historyMessage := history[i]
-		messages = append(messages, anthropic.NewAssistantMessage(anthropic.NewTextBlock(historyMessage.Text)))
+		if historyMessage.Author == "AI" {
+			messages = append(messages, anthropic.NewAssistantMessage(anthropic.NewTextBlock(historyMessage.Text)))
+		} else {
+			messages = append(messages, anthropic.NewUserMessage(anthropic.NewTextBlock(historyMessage.Text)))
+		}
 	}
 	messages = append(messages, anthropic.NewUserMessage(anthropic.NewTextBlock(question)))
 
