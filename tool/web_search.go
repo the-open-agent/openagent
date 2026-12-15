@@ -66,19 +66,23 @@ func NewWebSearchTool(config Config) (*WebSearchTool, error) {
 }
 
 func (p *WebSearchTool) BuiltinTools() []BuiltinTool {
-	return []BuiltinTool{&webSearchBuiltin{
-		engine:         p.engine,
-		apiKey:         p.apiKey,
-		searchEngineID: p.searchEngineID,
-		endpoint:       p.endpoint,
-		httpClient:     p.httpClient,
-	}, &imageSearchBuiltin{
+	tools := []BuiltinTool{&webSearchBuiltin{
 		engine:         p.engine,
 		apiKey:         p.apiKey,
 		searchEngineID: p.searchEngineID,
 		endpoint:       p.endpoint,
 		httpClient:     p.httpClient,
 	}}
+	if p.engine == webSearchEngineContext {
+		return tools
+	}
+	return append(tools, &imageSearchBuiltin{
+		engine:         p.engine,
+		apiKey:         p.apiKey,
+		searchEngineID: p.searchEngineID,
+		endpoint:       p.endpoint,
+		httpClient:     p.httpClient,
+	})
 }
 
 type webSearchBuiltin struct {
@@ -102,6 +106,7 @@ type webSearchEngine string
 const (
 	webSearchEngineDuckDuckGo webSearchEngine = "duckduckgo"
 	webSearchEngineBing       webSearchEngine = "bing"
+	webSearchEngineContext    webSearchEngine = "context"
 	webSearchEngineGoogle     webSearchEngine = "google"
 	webSearchEngineBaidu      webSearchEngine = "baidu"
 )
@@ -137,6 +142,7 @@ type webSearchPayload struct {
 	Query           string                   `json:"query"`
 	Provider        string                   `json:"provider"`
 	Count           int                      `json:"count"`
+	Partial         bool                     `json:"partial,omitempty"`
 	ExternalContent webSearchExternalContent `json:"externalContent"`
 	Results         []webSearchResult        `json:"results"`
 }
@@ -238,7 +244,7 @@ func (t *webSearchBuiltin) Execute(ctx context.Context, arguments map[string]int
 		return webSearchToolError(err.Error()), nil
 	}
 
-	results, provider, err := t.runWebSearch(ctx, params)
+	results, provider, partial, err := t.runWebSearch(ctx, params)
 	if err != nil {
 		return webSearchToolError(fmt.Sprintf("Web search failed: %s", err.Error())), nil
 	}
@@ -254,6 +260,7 @@ func (t *webSearchBuiltin) Execute(ctx context.Context, arguments map[string]int
 		Query:    params.Query,
 		Provider: provider,
 		Count:    len(results),
+		Partial:  partial,
 		ExternalContent: webSearchExternalContent{
 			Untrusted: true,
 			Source:    "web_search",
@@ -314,34 +321,37 @@ func readWebSearchCount(value interface{}) int {
 	return count
 }
 
-func (t *webSearchBuiltin) runWebSearch(ctx context.Context, params webSearchParams) ([]webSearchResult, string, error) {
+func (t *webSearchBuiltin) runWebSearch(ctx context.Context, params webSearchParams) ([]webSearchResult, string, bool, error) {
 	switch t.engine {
 	case webSearchEngineDuckDuckGo:
 		results, err := runDuckDuckGoSearch(ctx, params, t.httpClient)
 		if err != nil {
-			return nil, "", err
+			return nil, "", false, err
 		}
-		return results, "duckduckgo", nil
+		return results, "duckduckgo", false, nil
 	case webSearchEngineBing:
 		results, err := runBingSearch(ctx, params, t.httpClient)
 		if err != nil {
-			return nil, "", err
+			return nil, "", false, err
 		}
-		return results, "bing", nil
+		return results, "bing", false, nil
+	case webSearchEngineContext:
+		results, partial, err := runContextSearch(ctx, params, t.apiKey, t.endpoint, t.httpClient)
+		return results, "context", partial, err
 	case webSearchEngineGoogle:
 		results, err := runGoogleSearch(ctx, params, t.apiKey, t.searchEngineID, t.endpoint, t.httpClient)
 		if err != nil {
-			return nil, "", err
+			return nil, "", false, err
 		}
-		return results, "google", nil
+		return results, "google", false, nil
 	case webSearchEngineBaidu:
 		results, err := runBaiduSearch(ctx, params, t.apiKey, t.endpoint, t.httpClient)
 		if err != nil {
-			return nil, "", err
+			return nil, "", false, err
 		}
-		return results, "baidu", nil
+		return results, "baidu", false, nil
 	default:
-		return nil, "", fmt.Errorf("unsupported web search engine: %s", t.engine)
+		return nil, "", false, fmt.Errorf("unsupported web search engine: %s", t.engine)
 	}
 }
 
@@ -351,6 +361,8 @@ func parseWebSearchEngine(value string) (webSearchEngine, error) {
 		return webSearchEngineDuckDuckGo, nil
 	case "Bing":
 		return webSearchEngineBing, nil
+	case "Context":
+		return webSearchEngineContext, nil
 	case "Google":
 		return webSearchEngineGoogle, nil
 	case "Baidu":

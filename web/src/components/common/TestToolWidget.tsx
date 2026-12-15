@@ -64,7 +64,7 @@ export function TestToolWidget({tool, onUpdateTool}: {tool: any; onUpdateTool: (
     }).catch(() => undefined);
   }, []);
 
-  // a new type (or a new office sub type) gets the example request of its first function
+  // Reset examples when the selected type no longer supports them.
   React.useEffect(() => {
     const previous = synced.current;
     synced.current = {type: tool.type ?? null, subType: tool.subType ?? null};
@@ -79,7 +79,9 @@ export function TestToolWidget({tool, onUpdateTool}: {tool: any; onUpdateTool: (
       }
       return;
     }
-    if (previous.type !== tool.type || (tool.type === "office" && previous.subType !== tool.subType)) {
+    const contextImageTest = tool.type === "web_search" && tool.subType === "Context" && previous.subType !== tool.subType &&
+      isValidToolTestJson(tool.testContent) && JSON.parse(tool.testContent).tool === "image_search";
+    if (previous.type !== tool.type || (tool.type === "office" && previous.subType !== tool.subType) || contextImageTest) {
       setResult("");
       setSelectedFunction("");
       onUpdateTool("testContent", buildDefaultToolTestJson(tool));

@@ -1371,6 +1371,7 @@ export function getProviderSubTypeOptions(category, type) {
       return [
         {id: "DuckDuckGo", name: "DuckDuckGo"},
         {id: "Bing", name: "Bing"},
+        {id: "Context", name: "Context"},
         {id: "Google", name: "Google"},
         {id: "Baidu", name: "Baidu"},
       ];

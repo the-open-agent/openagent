@@ -34,7 +34,7 @@ export function getToolFunctions(tool: any): ToolFunction[] {
     }];
   }
   if (type === "web_search") {
-    return [
+    const functions = [
       {
         name: "web_search",
         description: "Search the web using the configured search engine",
@@ -46,6 +46,7 @@ export function getToolFunctions(tool: any): ToolFunction[] {
         testContent: JSON.stringify({tool: "image_search", arguments: {query: "OpenAgent", count: 3, language: "en", country: "us"}}, null, 2),
       },
     ];
+    return subType === "Context" ? functions.slice(0, 1) : functions;
   }
   if (type === "shell") {
     return [{
