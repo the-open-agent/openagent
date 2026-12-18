@@ -22,18 +22,6 @@ import (
 	"strings"
 )
 
-func extractAudioExample() {
-	inputPath := "C:\\Users\\yangluo\\AppData\\Local\\Temp\\casibase-input-2968149305.mp4"
-	outputPath := "C:\\Users\\yangluo\\AppData\\Local\\Temp\\casibase-output-469162762.mp3"
-
-	// https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl-shared.zip
-	cmd := exec.Command("ffmpeg", "-i", inputPath, "-q:a", "0", "-map", "a", outputPath)
-	err := cmd.Run()
-	if err != nil {
-		panic(err)
-	}
-}
-
 func GetAudioFromVideo(inputBuffer *bytes.Buffer) (*bytes.Buffer, error) {
 	tmpInputFile, err := os.CreateTemp("", "casibase-audio-*.mp4")
 	if err != nil {
