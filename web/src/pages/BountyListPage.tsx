@@ -45,7 +45,7 @@ export function BountyStateBadge({state}: {state: string}) {
   if (!state) {
     return null;
   }
-  return <Badge variant={STATE_VARIANTS[state] ?? "outline"}>{i18next.t(`bounty:${state}`)}</Badge>;
+  return <Badge variant={STATE_VARIANTS[state] ?? "outline"}>{i18next.t(`bounty:State - ${state}`)}</Badge>;
 }
 
 export function formatMoney(value: number | undefined, currency = "USD") {
@@ -101,7 +101,7 @@ function Toolbar({refresh}: {refresh: () => void}) {
         {i18next.t("bounty:Scan now")}
       </Button>
       <Button size="sm" variant="ghost" asChild>
-        <Link to="/bounty-setting"><Settings className="h-4 w-4" />{i18next.t("bounty:Settings")}</Link>
+        <Link to="/bounty-setting"><Settings className="h-4 w-4" />{i18next.t("general:Settings")}</Link>
       </Button>
       <Button size="sm" variant="ghost" asChild>
         <a href="/bounty-ledger" target="_blank" rel="noreferrer"><BookOpen className="h-4 w-4" />{i18next.t("bounty:Ledger")}</a>
@@ -113,7 +113,7 @@ function Toolbar({refresh}: {refresh: () => void}) {
 export default function BountyListPage() {
   const columns: ColumnDef<any>[] = [
     linkColumn({dataIndex: "name", to: (r) => `/bounties/${r.name}`, width: 220}),
-    textColumn({dataIndex: "title", title: i18next.t("bounty:Title"), searchable: true, width: 320}),
+    textColumn({dataIndex: "title", title: i18next.t("general:Title"), searchable: true, width: 320}),
     textColumn({dataIndex: "repo", title: i18next.t("bounty:Repository"), searchable: true, width: 180}),
     {
       dataIndex: "amount",
@@ -136,7 +136,7 @@ export default function BountyListPage() {
       width: 110,
       sortable: true,
       filters: valueFilters(["Allowed", "Unknown", "Forbidden"]),
-      render: (value) => value ? i18next.t(`bounty:${value}`) : null,
+      render: (value) => value ? i18next.t(`bounty:AI policy - ${value}`) : null,
     },
     {dataIndex: "attempts", title: i18next.t("bounty:Others trying"), width: 100, sortable: true},
     {
@@ -148,7 +148,7 @@ export default function BountyListPage() {
     },
     {
       dataIndex: "cost",
-      title: i18next.t("bounty:Cost"),
+      title: i18next.t("store:Cost"),
       width: 100,
       sortable: true,
       render: (value, record) => formatMoney(value, record.costCurrency),

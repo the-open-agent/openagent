@@ -90,7 +90,7 @@ function EvaluationCard({record, reload}: Ctx) {
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-          <div><div className="text-muted-foreground">{i18next.t("bounty:AI policy")}</div><div>{record.aiPolicy ? i18next.t(`bounty:${record.aiPolicy}`) : "-"}</div></div>
+          <div><div className="text-muted-foreground">{i18next.t("bounty:AI policy")}</div><div>{record.aiPolicy ? i18next.t(`bounty:AI policy - ${record.aiPolicy}`) : "-"}</div></div>
           <div><div className="text-muted-foreground">{i18next.t("bounty:Others trying")}</div><div>{record.attempts}</div></div>
           <div><div className="text-muted-foreground">{i18next.t("bounty:Has tests")}</div><div>{record.hasTests ? i18next.t("bounty:Yes") : i18next.t("bounty:No")}</div></div>
           <div><div className="text-muted-foreground">{i18next.t("bounty:Success rate")}</div><div>{Math.round((record.successRate ?? 0) * 100)}%</div></div>
@@ -131,7 +131,7 @@ function WorkCard({record, reload}: Ctx) {
         <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
           <BountyStateBadge state={record.state} />
           {working ? <span className="inline-flex items-center gap-1"><Loader2 className="h-4 w-4 animate-spin" />{i18next.t("bounty:The agent is working")}</span> : null}
-          <span>{i18next.t("bounty:Cost")}: {formatMoney(record.cost, record.costCurrency)}</span>
+          <span>{i18next.t("store:Cost")}: {formatMoney(record.cost, record.costCurrency)}</span>
           {record.workdir ? <span className="break-all">{record.workdir} ({record.branch})</span> : null}
         </div>
         {record.errorText ? <div className="whitespace-pre-wrap text-destructive">{record.errorText}</div> : null}
@@ -171,7 +171,7 @@ function ReviewCard({record, reload}: Ctx) {
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-medium">{i18next.t("bounty:Tests")}</span>
-            {record.testOutput ? <Badge variant={record.testPassed ? "success" : "destructive"}>{record.testPassed ? i18next.t("bounty:Passed") : i18next.t("bounty:Not passed")}</Badge> : null}
+            {record.testOutput ? <Badge variant={record.testPassed ? "success" : "destructive"}>{record.testPassed ? i18next.t("store:Passed") : i18next.t("bounty:Not passed")}</Badge> : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Input className="h-8 max-w-xl font-mono" value={testCommand} onChange={(e) => setTestCommand(e.target.value)} placeholder="go test ./..." />
@@ -275,7 +275,7 @@ export default function BountyEditPage() {
 
   const fields: EditField[] = [
     {type: "text", name: "name", labelKey: "general:Name", disabled: () => true},
-    {type: "text", name: "title", labelKey: "bounty:Title"},
+    {type: "text", name: "title", labelKey: "general:Title"},
     {type: "url", name: "url", labelKey: "bounty:Issue", disabled: () => true},
     {type: "text", name: "repo", labelKey: "bounty:Repository", disabled: () => true},
     {type: "number", name: "amount", labelKey: "bounty:Bounty", step: "1", suffix: "USD"},
@@ -283,7 +283,7 @@ export default function BountyEditPage() {
       type: "select",
       name: "state",
       labelKey: "general:State",
-      options: () => BountyStates.filter((state) => state !== "Working").map((value) => ({value, label: i18next.t(`bounty:${value}`)})),
+      options: () => BountyStates.filter((state) => state !== "Working").map((value) => ({value, label: i18next.t(`bounty:State - ${value}`)})),
       disabled: (ctx) => ctx.record.state === "Working",
     },
     {type: "select", name: "store", labelKey: "bounty:Agent", options: () => storeOptions},
@@ -291,7 +291,7 @@ export default function BountyEditPage() {
     {type: "url", name: "prUrl", labelKey: "bounty:Pull request"},
     {type: "number", name: "income", labelKey: "bounty:Income", step: "0.01", suffix: "USD"},
     {type: "switch", name: "isPublic", labelKey: "bounty:Show in ledger"},
-    {type: "textarea", name: "note", labelKey: "bounty:Note", rows: 3},
+    {type: "textarea", name: "note", labelKey: "migration:Note", rows: 3},
   ];
 
   return (

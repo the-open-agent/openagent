@@ -57,17 +57,17 @@ export default function BountyLedgerPage() {
   }
 
   const income = i18next.t("bounty:Income");
-  const cost = i18next.t("bounty:Cost");
+  const cost = i18next.t("store:Cost");
   const months = (ledger.months ?? []).map((month: any) => ({month: month.month, [income]: Number(month.income.toFixed(2)), [cost]: Number(month.costUsd.toFixed(2))}));
   const funnel: [string, number][] = [
-    [i18next.t("bounty:Found"), ledger.found],
-    [i18next.t("bounty:Evaluated"), ledger.evaluated],
-    [i18next.t("bounty:Skipped"), ledger.skipped],
+    [i18next.t("bounty:State - Found"), ledger.found],
+    [i18next.t("bounty:State - Evaluated"), ledger.evaluated],
+    [i18next.t("bounty:State - Skipped"), ledger.skipped],
     [i18next.t("bounty:Attempted"), ledger.attempted],
-    [i18next.t("bounty:Submitted"), ledger.submitted],
-    [i18next.t("bounty:Merged"), ledger.merged],
-    [i18next.t("bounty:Paid"), ledger.paid],
-    [i18next.t("bounty:Rejected"), ledger.rejected],
+    [i18next.t("bounty:State - Submitted"), ledger.submitted],
+    [i18next.t("bounty:State - Merged"), ledger.merged],
+    [i18next.t("bounty:State - Paid"), ledger.paid],
+    [i18next.t("bounty:State - Rejected"), ledger.rejected],
   ];
 
   return (
@@ -131,11 +131,11 @@ export default function BountyLedgerPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>{i18next.t("bounty:Started")}</TableHead>
-                    <TableHead>{i18next.t("bounty:Title")}</TableHead>
+                    <TableHead>{i18next.t("migration:Started")}</TableHead>
+                    <TableHead>{i18next.t("general:Title")}</TableHead>
                     <TableHead className="text-right">{i18next.t("bounty:Bounty")}</TableHead>
                     <TableHead>{i18next.t("general:State")}</TableHead>
-                    <TableHead className="text-right">{i18next.t("bounty:Cost")}</TableHead>
+                    <TableHead className="text-right">{i18next.t("store:Cost")}</TableHead>
                     <TableHead className="text-right">{i18next.t("bounty:Income")}</TableHead>
                     <TableHead>{i18next.t("bounty:Pull request")}</TableHead>
                   </TableRow>
