@@ -41,4 +41,6 @@ commentsRouter*.go
 
 dist/
 
+*.tsbuildinfo
+
 openagent.db
