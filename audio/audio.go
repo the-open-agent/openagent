@@ -31,6 +31,7 @@ func GetAudioFromVideo(inputBuffer *bytes.Buffer) (*bytes.Buffer, error) {
 
 	_, err = io.Copy(tmpInputFile, inputBuffer)
 	if err != nil {
+		tmpInputFile.Close()
 		return nil, err
 	}
 	tmpInputFile.Close()
@@ -41,20 +42,19 @@ func GetAudioFromVideo(inputBuffer *bytes.Buffer) (*bytes.Buffer, error) {
 	if err != nil {
 		return nil, err
 	}
+	defer os.Remove(tmpOutputFileName)
 
 	tmpOutputFile, err := os.Open(tmpOutputFileName)
 	if err != nil {
 		return nil, err
 	}
+	defer tmpOutputFile.Close()
 
 	outputBuffer := bytes.NewBuffer(nil)
 	_, err = io.Copy(outputBuffer, tmpOutputFile)
 	if err != nil {
 		return nil, err
 	}
-
-	defer tmpOutputFile.Close()
-	defer os.Remove(tmpOutputFileName)
 
 	return outputBuffer, nil
 }
