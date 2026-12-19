@@ -166,6 +166,26 @@ func normalizeToolCalls(toolSession *ToolSession) []openai.ToolCall {
 	return result
 }
 
+func accumulateModelResult(total, round *ModelResult) *ModelResult {
+	if round == nil {
+		return total
+	}
+	if total == nil {
+		copied := *round
+		return &copied
+	}
+	total.PromptTokenCount += round.PromptTokenCount
+	total.ResponseTokenCount += round.ResponseTokenCount
+	total.TotalTokenCount += round.TotalTokenCount
+	total.ImageCount += round.ImageCount
+	total.TotalPrice = AddPrices(total.TotalPrice, round.TotalPrice)
+	if round.Currency != "" {
+		total.Currency = round.Currency
+	}
+	total.StopReason = round.StopReason
+	return total
+}
+
 func QueryTextWithTools(p ModelProvider, question string, writer io.Writer, history []*RawMessage, prompt string, knowledgeMessages []*RawMessage, toolSession *ToolSession, lang string) (*ModelResult, error) {
 	var messages []*RawMessage
 
@@ -178,15 +198,16 @@ func QueryTextWithTools(p ModelProvider, question string, writer io.Writer, hist
 	}
 	fmt.Printf("\n--- LLM Call (Round 0) | Tools available: [%d] ---\n", toolCount)
 
-	modelResult, err := p.QueryText(question, writer, history, prompt, knowledgeMessages, toolSession, lang)
+	roundResult, err := p.QueryText(question, writer, history, prompt, knowledgeMessages, toolSession, lang)
 	if err != nil {
 		return nil, err
 	}
+	totalResult := accumulateModelResult(nil, roundResult)
 
 	toolCalls := normalizeToolCalls(toolSession)
 	if len(toolCalls) == 0 {
 		fmt.Printf("LLM Decision: [Final Answer — no tool calls]\n")
-		return modelResult, nil
+		return totalResult, nil
 	}
 
 	round := 0
@@ -230,10 +251,11 @@ func QueryTextWithTools(p ModelProvider, question string, writer io.Writer, hist
 
 		toolSession.ToolMessages.Messages = messages
 		fmt.Printf("\n--- LLM Call (Round %d) | Tool results fed back ---\n", round)
-		modelResult, err = p.QueryText(question, writer, history, prompt, knowledgeMessages, toolSession, lang)
+		roundResult, err = p.QueryText(question, writer, history, prompt, knowledgeMessages, toolSession, lang)
 		if err != nil {
 			return nil, err
 		}
+		totalResult = accumulateModelResult(totalResult, roundResult)
 
 		toolCalls = normalizeToolCalls(toolSession)
 		if len(toolCalls) == 0 && roundHasToolError {
@@ -244,10 +266,11 @@ func QueryTextWithTools(p ModelProvider, question string, writer io.Writer, hist
 			toolSession.ToolMessages.Messages = messages
 
 			fmt.Printf("\n--- LLM Call (Round %d recovery) | Tool error recovery prompt added ---\n", round)
-			modelResult, err = p.QueryText(question, writer, history, prompt, knowledgeMessages, toolSession, lang)
+			roundResult, err = p.QueryText(question, writer, history, prompt, knowledgeMessages, toolSession, lang)
 			if err != nil {
 				return nil, err
 			}
+			totalResult = accumulateModelResult(totalResult, roundResult)
 
 			toolCalls = normalizeToolCalls(toolSession)
 		}
@@ -255,10 +278,12 @@ func QueryTextWithTools(p ModelProvider, question string, writer io.Writer, hist
 
 	fmt.Printf("LLM Decision: [Final Answer — no more tool calls after round %d]\n", round)
 
-	for _, conn := range toolSession.McpToolSet.Connections {
-		conn.Close()
+	if toolSession.McpToolSet != nil {
+		for _, conn := range toolSession.McpToolSet.Connections {
+			conn.Close()
+		}
 	}
-	return modelResult, nil
+	return totalResult, nil
 }
 
 func createToolMessage(toolCall openai.ToolCall, text string) *RawMessage {

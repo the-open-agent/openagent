@@ -528,7 +528,11 @@ func generateMessageAnswer(id string, responseWriter http.ResponseWriter, host s
 	fmt.Printf("]\n")
 
 	answer := writer.MessageString()
+	sentTruncatedNotice := false
 	defer func() {
+		if sentTruncatedNotice {
+			return
+		}
 		event := fmt.Sprintf("event: end\ndata: %s\n\n", "end")
 		if _, writeErr := responseWriter.Write([]byte(event)); writeErr != nil {
 			fmt.Printf("write end SSE event failed: %s\n", writeErr.Error())
@@ -562,7 +566,9 @@ func generateMessageAnswer(id string, responseWriter http.ResponseWriter, host s
 	}
 
 	message.Text = textAnswer
-	if message.Text != "" {
+	if modelResult.IsTruncated() {
+		message.ErrorText = fmt.Sprintf("Response truncated: %s", modelResult.StopReason)
+	} else if message.Text != "" {
 		message.ErrorText = ""
 		message.IsAlerted = false
 	}
@@ -673,6 +679,16 @@ func generateMessageAnswer(id string, responseWriter http.ResponseWriter, host s
 		ModelProviderName: modelProvider.GetId(),
 		Lang:              lang,
 	})
+
+	if modelResult.IsTruncated() {
+		event := fmt.Sprintf("event: myerror\ndata: %s\n\n", message.ErrorText)
+		if _, writeErr := responseWriter.Write([]byte(event)); writeErr == nil {
+			if flusher, ok := responseWriter.(http.Flusher); ok {
+				flusher.Flush()
+			}
+			sentTruncatedNotice = true
+		}
+	}
 }
 
 // GetAnswer

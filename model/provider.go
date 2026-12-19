@@ -36,6 +36,16 @@ type ModelResult struct {
 	ImageCount         int
 	TotalPrice         float64
 	Currency           string
+	StopReason         string
+}
+
+// IsTruncated reports whether the model stopped early due to hitting max_tokens
+// or an unexpected stop_sequence rather than completing its turn naturally.
+func (r *ModelResult) IsTruncated() bool {
+	if r == nil {
+		return false
+	}
+	return r.StopReason == "max_tokens" || r.StopReason == "stop_sequence"
 }
 
 func newModelResult(promptTokenCount int, responseTokenCount int, totalTokenCount int) *ModelResult {
