@@ -142,9 +142,12 @@ func (w *OpenAIWriter) ToolString() string {
 }
 
 // Close finalizes the stream by sending completion message and DONE marker
-func (w *OpenAIWriter) Close(promptTokens, completionTokens, totalTokens int) error {
+func (w *OpenAIWriter) Close(promptTokens, completionTokens, totalTokens int, finishReason openai.FinishReason) error {
 	if !w.Stream {
 		return nil
+	}
+	if finishReason == "" {
+		finishReason = openai.FinishReasonStop
 	}
 
 	if w.StreamSent {
@@ -158,7 +161,7 @@ func (w *OpenAIWriter) Close(promptTokens, completionTokens, totalTokens int) er
 				{
 					Index:        0,
 					Delta:        openai.ChatCompletionStreamChoiceDelta{}, // Empty delta
-					FinishReason: openai.FinishReasonStop,
+					FinishReason: finishReason,
 				},
 			},
 		}

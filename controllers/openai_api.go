@@ -187,8 +187,12 @@ func (c *ApiController) chatCompletionsViaProvider(modelProvider model.ModelProv
 
 // sendOpenAIResponse writes the final OpenAI-format response (streaming close or full JSON body).
 func (c *ApiController) sendOpenAIResponse(writer *OpenAIWriter, request openai.ChatCompletionRequest, requestId string, modelResult *model.ModelResult) {
+	finishReason := openai.FinishReasonStop
+	if modelResult != nil && modelResult.StopReason == "max_tokens" {
+		finishReason = openai.FinishReasonLength
+	}
 	if request.Stream {
-		if err := writer.Close(modelResult.PromptTokenCount, modelResult.ResponseTokenCount, modelResult.TotalTokenCount); err != nil {
+		if err := writer.Close(modelResult.PromptTokenCount, modelResult.ResponseTokenCount, modelResult.TotalTokenCount, finishReason); err != nil {
 			c.ResponseError(err.Error())
 			return
 		}
@@ -208,7 +212,7 @@ func (c *ApiController) sendOpenAIResponse(writer *OpenAIWriter, request openai.
 					Role:    "assistant",
 					Content: writer.MessageString(),
 				},
-				FinishReason: openai.FinishReasonStop,
+				FinishReason: finishReason,
 			},
 		},
 		Usage: openai.Usage{

@@ -244,10 +244,7 @@ function MessageItemInner(props: MessageItemProps) {
     );
   };
 
-  const renderContent = () => {
-    if (message.errorText) {
-      return renderError();
-    }
+  const renderBody = () => {
     if (isAi && !message.text && !message.reasonText && !hasTools) {
       // the status strip already says what is going on; a stopped answer that never began stays empty
       if (answering) {
@@ -267,6 +264,22 @@ function MessageItemInner(props: MessageItemProps) {
       );
     }
     return <MessageText text={displayText} className={isAi ? undefined : "[&_a]:text-primary-foreground"} />;
+  };
+
+  const renderContent = () => {
+    if (message.errorText) {
+      const hasBody = Boolean(displayText || message.reasonText || hasTools);
+      if (hasBody) {
+        return (
+          <div className="space-y-2">
+            {renderBody()}
+            {renderError()}
+          </div>
+        );
+      }
+      return renderError();
+    }
+    return renderBody();
   };
 
   const isReadingThis = props.readingMessage === message.name;

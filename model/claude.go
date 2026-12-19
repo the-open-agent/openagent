@@ -32,6 +32,8 @@ type ClaudeModelProvider struct {
 	secretKey      string
 	budgetTokens   int
 	enableThinking bool
+	baseURL        string
+	httpClient     *http.Client
 }
 
 func NewClaudeModelProvider(subType string, secretKey string, enableThinking bool, budgetTokens int) (*ClaudeModelProvider, error) {
@@ -88,24 +90,7 @@ func (p *ClaudeModelProvider) calculatePrice(modelResult *ModelResult, lang stri
 	return nil
 }
 
-func (p *ClaudeModelProvider) QueryText(question string, writer io.Writer, history []*RawMessage, prompt string, knowledgeMessages []*RawMessage, toolSession *ToolSession, lang string) (*ModelResult, error) {
-	client := anthropic.NewClient(
-		option.WithAPIKey(p.secretKey),
-		option.WithHTTPClient(proxy.ProxyHttpClient),
-	)
-
-	if strings.HasPrefix(question, "$OpenAgentDryRun$") {
-		modelResult, err := getDefaultModelResult(p.subType, question, "")
-		if err != nil {
-			return nil, fmt.Errorf(i18n.Translate(lang, "model:cannot calculate tokens"))
-		}
-		if getContextLength(p.subType) > modelResult.TotalTokenCount {
-			return modelResult, nil
-		} else {
-			return nil, fmt.Errorf(i18n.Translate(lang, "model:exceed max tokens"))
-		}
-	}
-
+func (p *ClaudeModelProvider) buildMessageParams(question string, history []*RawMessage, prompt string, knowledgeMessages []*RawMessage) anthropic.MessageNewParams {
 	// "max_tokens" is the output cap, not the context window: the current Claude models take a
 	// 1M token context but only accept up to 128K output tokens (64K on Claude Haiku 4.5).
 	maxTokens := getMaxOutputTokens(p.subType)
@@ -122,16 +107,22 @@ func (p *ClaudeModelProvider) QueryText(question string, writer io.Writer, histo
 	messages := []anthropic.MessageParam{}
 	for i := len(history) - 1; i >= 0; i-- {
 		historyMessage := history[i]
-		messages = append(messages, anthropic.NewAssistantMessage(anthropic.NewTextBlock(historyMessage.Text)))
+		if historyMessage == nil {
+			continue
+		}
+		if historyMessage.Author == "AI" {
+			messages = append(messages, anthropic.NewAssistantMessage(anthropic.NewTextBlock(historyMessage.Text)))
+		} else {
+			messages = append(messages, anthropic.NewUserMessage(anthropic.NewTextBlock(historyMessage.Text)))
+		}
 	}
 	messages = append(messages, anthropic.NewUserMessage(anthropic.NewTextBlock(question)))
 
 	messageParams := anthropic.MessageNewParams{
-		MaxTokens:     int64(maxTokens),
-		Messages:      messages,
-		Model:         anthropic.Model(p.subType),
-		StopSequences: []string{"```\n"},
-		System:        textBlockList,
+		MaxTokens: int64(maxTokens),
+		Messages:  messages,
+		Model:     anthropic.Model(p.subType),
+		System:    textBlockList,
 	}
 	// Claude Fable 5/5.1, Opus 5/4.8/4.7/4.6 and Sonnet 5/4.6 use adaptive thinking and reject
 	// "thinking.budget_tokens" with a 400, so a fixed budget is only sent for the models that
@@ -143,6 +134,38 @@ func (p *ClaudeModelProvider) QueryText(question string, writer io.Writer, histo
 			},
 		}
 	}
+	return messageParams
+}
+
+func (p *ClaudeModelProvider) QueryText(question string, writer io.Writer, history []*RawMessage, prompt string, knowledgeMessages []*RawMessage, toolSession *ToolSession, lang string) (*ModelResult, error) {
+	httpClient := p.httpClient
+	if httpClient == nil {
+		httpClient = proxy.ProxyHttpClient
+	}
+	opts := []option.RequestOption{
+		option.WithAPIKey(p.secretKey),
+	}
+	if httpClient != nil {
+		opts = append(opts, option.WithHTTPClient(httpClient))
+	}
+	if p.baseURL != "" {
+		opts = append(opts, option.WithBaseURL(p.baseURL))
+	}
+	client := anthropic.NewClient(opts...)
+
+	if strings.HasPrefix(question, "$OpenAgentDryRun$") {
+		modelResult, err := getDefaultModelResult(p.subType, question, "")
+		if err != nil {
+			return nil, fmt.Errorf(i18n.Translate(lang, "model:cannot calculate tokens"))
+		}
+		if getContextLength(p.subType) > modelResult.TotalTokenCount {
+			return modelResult, nil
+		} else {
+			return nil, fmt.Errorf(i18n.Translate(lang, "model:exceed max tokens"))
+		}
+	}
+
+	messageParams := p.buildMessageParams(question, history, prompt, knowledgeMessages)
 	stream := client.Messages.NewStreaming(context.TODO(), messageParams)
 
 	flusher, ok := writer.(http.Flusher)
@@ -182,6 +205,9 @@ func (p *ClaudeModelProvider) QueryText(question string, writer io.Writer, histo
 		case anthropic.MessageDeltaEvent:
 			outputTokens := int(eventVariant.Usage.OutputTokens)
 			modelResult.ResponseTokenCount = outputTokens
+			if eventVariant.Delta.StopReason != "" {
+				modelResult.StopReason = string(eventVariant.Delta.StopReason)
+			}
 		}
 	}
 
