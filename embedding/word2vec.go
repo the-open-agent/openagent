@@ -21,7 +21,6 @@ import (
 	"fmt"
 	"os"
 	"strings"
-
 )
 
 type Word2VecEmbeddingProvider struct {

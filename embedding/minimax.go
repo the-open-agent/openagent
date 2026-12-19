@@ -20,7 +20,6 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
-
 )
 
 type MiniMaxEmbeddingProvider struct {

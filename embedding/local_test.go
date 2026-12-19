@@ -38,4 +38,3 @@ func TestLocalEmbeddingProviderCalculatePrice_OllamaCustomEmbedding(t *testing.T
 		t.Fatalf("Price=%v, want %v", res.Price, 0.00042)
 	}
 }
-
