@@ -1390,6 +1390,7 @@ export function getProviderSubTypeOptions(category, type) {
         {id: "Google", name: "Google"},
         {id: "Baidu", name: "Baidu"},
         {id: "Keenable", name: "Keenable"},
+        {id: "Firecrawl", name: "Firecrawl"},
       ];
     } else if (type === "shell") {
       return [

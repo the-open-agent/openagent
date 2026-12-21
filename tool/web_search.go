@@ -105,6 +105,7 @@ const (
 	webSearchEngineGoogle     webSearchEngine = "google"
 	webSearchEngineBaidu      webSearchEngine = "baidu"
 	webSearchEngineKeenable   webSearchEngine = "keenable"
+	webSearchEngineFirecrawl  webSearchEngine = "firecrawl"
 )
 
 var (
@@ -115,6 +116,7 @@ var (
 	baiduWebSearchEndpoint       = "https://qianfan.baidubce.com/v2/ai_search/web_search"
 	keenableSearchEndpoint       = "https://api.keenable.ai/v1/search"
 	keenablePublicSearchEndpoint = "https://api.keenable.ai/v1/search/public"
+	firecrawlSearchEndpoint      = "https://api.firecrawl.dev/v2/search"
 )
 
 type webSearchParams struct {
@@ -174,6 +176,22 @@ type keenableSearchResponse struct {
 		Snippet     string `json:"snippet"`
 		PublishedAt string `json:"published_at"`
 	} `json:"results"`
+}
+
+type firecrawlSearchRequest struct {
+	Query string `json:"query"`
+	Limit int    `json:"limit"`
+}
+
+type firecrawlSearchResponse struct {
+	Success bool `json:"success"`
+	Data    struct {
+		Web []struct {
+			Title       string `json:"title"`
+			URL         string `json:"url"`
+			Description string `json:"description"`
+		} `json:"web"`
+	} `json:"data"`
 }
 
 type baiduWebSearchRequest struct {
@@ -363,6 +381,12 @@ func (t *webSearchBuiltin) runWebSearch(ctx context.Context, params webSearchPar
 			return nil, "", err
 		}
 		return results, "keenable", nil
+	case webSearchEngineFirecrawl:
+		results, err := runFirecrawlSearch(ctx, params, t.apiKey, t.endpoint, t.httpClient)
+		if err != nil {
+			return nil, "", err
+		}
+		return results, "firecrawl", nil
 	default:
 		return nil, "", fmt.Errorf("unsupported web search engine: %s", t.engine)
 	}
@@ -380,6 +404,8 @@ func parseWebSearchEngine(value string) (webSearchEngine, error) {
 		return webSearchEngineBaidu, nil
 	case "Keenable":
 		return webSearchEngineKeenable, nil
+	case "Firecrawl":
+		return webSearchEngineFirecrawl, nil
 	default:
 		return "", fmt.Errorf("unsupported web search engine subtype: %s", value)
 	}
@@ -547,6 +573,67 @@ func parseKeenableSearchResponse(response keenableSearchResponse) []webSearchRes
 			Title:    title,
 			URL:      resultURL,
 			Snippet:  cleanWebSearchText(item.Snippet),
+			SiteName: resolveWebSearchSiteName(resultURL),
+		})
+	}
+	return results
+}
+
+// runFirecrawlSearch calls the Firecrawl Search API (POST /v2/search). The API
+// key is optional: it is sent as "Authorization: Bearer <key>" when set.
+func runFirecrawlSearch(ctx context.Context, params webSearchParams, apiKey string, endpoint string, httpClient *http.Client) ([]webSearchResult, error) {
+	requestBytes, err := json.Marshal(firecrawlSearchRequest{
+		Query: params.Query,
+		Limit: params.Count,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	headers := map[string]string{
+		"Content-Type": "application/json",
+	}
+	if apiKey = strings.TrimSpace(apiKey); apiKey != "" {
+		headers["Authorization"] = "Bearer " + apiKey
+	}
+
+	body, err := fetchWebSearchAPI(
+		ctx,
+		http.MethodPost,
+		resolveWebSearchEndpoint(endpoint, firecrawlSearchEndpoint),
+		nil,
+		bytes.NewReader(requestBytes),
+		headers,
+		httpClient,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	var response firecrawlSearchResponse
+	if err := json.Unmarshal(body, &response); err != nil {
+		return nil, err
+	}
+
+	results := parseFirecrawlSearchResponse(response)
+	if len(results) == 0 {
+		return nil, fmt.Errorf("Firecrawl returned no results")
+	}
+	return limitWebSearchResults(results, params.Count), nil
+}
+
+func parseFirecrawlSearchResponse(response firecrawlSearchResponse) []webSearchResult {
+	results := make([]webSearchResult, 0, len(response.Data.Web))
+	for _, item := range response.Data.Web {
+		title := cleanWebSearchText(item.Title)
+		resultURL := strings.TrimSpace(item.URL)
+		if title == "" || resultURL == "" {
+			continue
+		}
+		results = append(results, webSearchResult{
+			Title:    title,
+			URL:      resultURL,
+			Snippet:  cleanWebSearchText(item.Description),
 			SiteName: resolveWebSearchSiteName(resultURL),
 		})
 	}
