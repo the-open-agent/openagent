@@ -18,6 +18,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	stdhtml "html"
 	"io"
@@ -93,6 +94,7 @@ const (
 	webSearchDefaultCount    = 5
 	webSearchMaxCount        = 10
 	webSearchTimeout         = 20 * time.Second
+	tinyFishMaxQueryRunes    = 2000
 	webSearchMaxResponseSize = 2 * 1024 * 1024
 	webSearchUserAgent       = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
 )
@@ -105,6 +107,7 @@ const (
 	webSearchEngineGoogle     webSearchEngine = "google"
 	webSearchEngineBaidu      webSearchEngine = "baidu"
 	webSearchEngineKeenable   webSearchEngine = "keenable"
+	webSearchEngineTinyFish   webSearchEngine = "tinyfish"
 )
 
 var (
@@ -115,6 +118,7 @@ var (
 	baiduWebSearchEndpoint       = "https://qianfan.baidubce.com/v2/ai_search/web_search"
 	keenableSearchEndpoint       = "https://api.keenable.ai/v1/search"
 	keenablePublicSearchEndpoint = "https://api.keenable.ai/v1/search/public"
+	tinyFishSearchEndpoint       = "https://api.search.tinyfish.ai"
 )
 
 type webSearchParams struct {
@@ -173,6 +177,15 @@ type keenableSearchResponse struct {
 		URL         string `json:"url"`
 		Snippet     string `json:"snippet"`
 		PublishedAt string `json:"published_at"`
+	} `json:"results"`
+}
+
+type tinyFishSearchResponse struct {
+	Results []struct {
+		Title    string `json:"title"`
+		URL      string `json:"url"`
+		Snippet  string `json:"snippet"`
+		SiteName string `json:"site_name"`
 	} `json:"results"`
 }
 
@@ -363,6 +376,12 @@ func (t *webSearchBuiltin) runWebSearch(ctx context.Context, params webSearchPar
 			return nil, "", err
 		}
 		return results, "keenable", nil
+	case webSearchEngineTinyFish:
+		results, err := runTinyFishSearch(ctx, params, t.apiKey, t.endpoint, t.httpClient)
+		if err != nil {
+			return nil, "", err
+		}
+		return results, "tinyfish", nil
 	default:
 		return nil, "", fmt.Errorf("unsupported web search engine: %s", t.engine)
 	}
@@ -380,6 +399,8 @@ func parseWebSearchEngine(value string) (webSearchEngine, error) {
 		return webSearchEngineBaidu, nil
 	case "Keenable":
 		return webSearchEngineKeenable, nil
+	case "TinyFish":
+		return webSearchEngineTinyFish, nil
 	default:
 		return "", fmt.Errorf("unsupported web search engine subtype: %s", value)
 	}
@@ -551,6 +572,88 @@ func parseKeenableSearchResponse(response keenableSearchResponse) []webSearchRes
 		})
 	}
 	return results
+}
+
+// runTinyFishSearch calls the TinyFish Search API with the key as X-API-Key.
+// See https://docs.tinyfish.ai/tinysearch/api/search.
+func runTinyFishSearch(ctx context.Context, params webSearchParams, apiKey string, endpoint string, httpClient *http.Client) ([]webSearchResult, error) {
+	apiKey = strings.TrimSpace(apiKey)
+	if apiKey == "" {
+		return nil, fmt.Errorf("TinyFish search requires an API key in clientSecret")
+	}
+	// Errors reach the model; never echo a malformed key back.
+	for _, c := range apiKey {
+		if c < '!' || c > '~' {
+			return nil, fmt.Errorf("TinyFish API key contains invalid characters")
+		}
+	}
+
+	query := url.Values{}
+	query.Set("query", truncateRunes(params.Query, tinyFishMaxQueryRunes))
+	if params.Country != "" {
+		query.Set("location", strings.ToUpper(params.Country))
+	}
+	if params.Language != "" {
+		query.Set("language", strings.ToLower(params.Language))
+	}
+
+	// Do not follow redirects: the key header would be resent to the new location.
+	client := *httpClient
+	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+
+	body, err := fetchWebSearchAPI(
+		ctx,
+		http.MethodGet,
+		resolveWebSearchEndpoint(endpoint, tinyFishSearchEndpoint),
+		query,
+		nil,
+		map[string]string{"X-API-Key": apiKey, "X-TF-Client-Name": "openagent"},
+		&client,
+	)
+	if err != nil {
+		return nil, errors.New(strings.ReplaceAll(err.Error(), apiKey, "[redacted]"))
+	}
+
+	var response tinyFishSearchResponse
+	if err := json.Unmarshal(body, &response); err != nil {
+		return nil, err
+	}
+
+	results := parseTinyFishSearchResponse(response)
+	if len(results) == 0 {
+		return nil, fmt.Errorf("TinyFish returned no results")
+	}
+	return limitWebSearchResults(results, params.Count), nil
+}
+
+func parseTinyFishSearchResponse(response tinyFishSearchResponse) []webSearchResult {
+	results := make([]webSearchResult, 0, len(response.Results))
+	for _, item := range response.Results {
+		title := cleanWebSearchText(item.Title)
+		resultURL := strings.TrimSpace(item.URL)
+		if title == "" || resultURL == "" {
+			continue
+		}
+		siteName := resolveWebSearchSiteName(resultURL)
+		if siteName == "" {
+			siteName = cleanWebSearchText(item.SiteName)
+		}
+		results = append(results, webSearchResult{
+			Title:    title,
+			URL:      resultURL,
+			Snippet:  cleanWebSearchText(item.Snippet),
+			SiteName: siteName,
+		})
+	}
+	return results
+}
+
+func truncateRunes(text string, limit int) string {
+	runes := []rune(text)
+	if len(runes) <= limit {
+		return text
+	}
+	return string(runes[:limit])
 }
 
 func fetchBaiduSearch(ctx context.Context, params webSearchParams, apiKey string, endpoint string, resourceType string, httpClient *http.Client) (baiduWebSearchResponse, error) {
