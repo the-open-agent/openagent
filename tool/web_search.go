@@ -94,6 +94,7 @@ const (
 	webSearchMaxCount        = 10
 	webSearchTimeout         = 20 * time.Second
 	webSearchMaxResponseSize = 2 * 1024 * 1024
+	searchApiNoResultsError  = "Google didn't return any results."
 	webSearchUserAgent       = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
 )
 
@@ -105,6 +106,7 @@ const (
 	webSearchEngineGoogle     webSearchEngine = "google"
 	webSearchEngineBaidu      webSearchEngine = "baidu"
 	webSearchEngineKeenable   webSearchEngine = "keenable"
+	webSearchEngineSearchApi  webSearchEngine = "searchapi"
 )
 
 var (
@@ -115,6 +117,7 @@ var (
 	baiduWebSearchEndpoint       = "https://qianfan.baidubce.com/v2/ai_search/web_search"
 	keenableSearchEndpoint       = "https://api.keenable.ai/v1/search"
 	keenablePublicSearchEndpoint = "https://api.keenable.ai/v1/search/public"
+	searchApiSearchEndpoint      = "https://www.searchapi.io/api/v1/search"
 )
 
 type webSearchParams struct {
@@ -174,6 +177,18 @@ type keenableSearchResponse struct {
 		Snippet     string `json:"snippet"`
 		PublishedAt string `json:"published_at"`
 	} `json:"results"`
+}
+
+type searchApiSearchResponse struct {
+	SearchMetadata json.RawMessage `json:"search_metadata"`
+	OrganicResults []struct {
+		Title     string `json:"title"`
+		Link      string `json:"link"`
+		Snippet   string `json:"snippet"`
+		Domain    string `json:"domain"`
+		LinkToken string `json:"link_token"`
+	} `json:"organic_results"`
+	Error interface{} `json:"error"`
 }
 
 type baiduWebSearchRequest struct {
@@ -363,6 +378,12 @@ func (t *webSearchBuiltin) runWebSearch(ctx context.Context, params webSearchPar
 			return nil, "", err
 		}
 		return results, "keenable", nil
+	case webSearchEngineSearchApi:
+		results, err := runSearchApiSearch(ctx, params, t.apiKey, t.endpoint, t.httpClient)
+		if err != nil {
+			return nil, "", err
+		}
+		return results, "searchapi", nil
 	default:
 		return nil, "", fmt.Errorf("unsupported web search engine: %s", t.engine)
 	}
@@ -380,6 +401,8 @@ func parseWebSearchEngine(value string) (webSearchEngine, error) {
 		return webSearchEngineBaidu, nil
 	case "Keenable":
 		return webSearchEngineKeenable, nil
+	case "SearchApi":
+		return webSearchEngineSearchApi, nil
 	default:
 		return "", fmt.Errorf("unsupported web search engine subtype: %s", value)
 	}
@@ -551,6 +574,103 @@ func parseKeenableSearchResponse(response keenableSearchResponse) []webSearchRes
 		})
 	}
 	return results
+}
+
+// runSearchApiSearch calls the Google engine of SearchApi. One page holds up to
+// 10 results, which is also webSearchMaxCount, so a single request is enough.
+func runSearchApiSearch(ctx context.Context, params webSearchParams, apiKey string, endpoint string, httpClient *http.Client) ([]webSearchResult, error) {
+	apiKey = strings.TrimSpace(apiKey)
+	if apiKey == "" {
+		return nil, fmt.Errorf("SearchApi search requires an API key in clientSecret")
+	}
+
+	query := url.Values{}
+	query.Set("engine", "google")
+	query.Set("q", params.Query)
+	if params.Language != "" {
+		query.Set("hl", searchApiLanguage(params.Language))
+	}
+	if params.Country != "" {
+		query.Set("gl", strings.ToLower(params.Country))
+	}
+
+	body, err := fetchWebSearchAPI(
+		ctx,
+		http.MethodGet,
+		resolveWebSearchEndpoint(endpoint, searchApiSearchEndpoint),
+		query,
+		nil,
+		map[string]string{"Authorization": fmt.Sprintf("Bearer %s", apiKey)},
+		httpClient,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	var response searchApiSearchResponse
+	if err := json.Unmarshal(body, &response); err != nil {
+		return nil, err
+	}
+
+	results := parseSearchApiSearchResponse(response)
+	if len(results) == 0 {
+		// A search that matched nothing also comes back as a 200 with "error" set.
+		if response.Error != nil && response.Error != searchApiNoResultsError {
+			return nil, fmt.Errorf("SearchApi returned an error: %v", response.Error)
+		}
+		if response.Error == nil && (len(response.SearchMetadata) == 0 || len(response.OrganicResults) > 0) {
+			return nil, fmt.Errorf("SearchApi returned an unexpected response")
+		}
+		return nil, fmt.Errorf("SearchApi returned no results")
+	}
+	return limitWebSearchResults(results, params.Count), nil
+}
+
+func parseSearchApiSearchResponse(response searchApiSearchResponse) []webSearchResult {
+	results := make([]webSearchResult, 0, len(response.OrganicResults))
+	for _, item := range response.OrganicResults {
+		title := cleanWebSearchText(item.Title)
+		resultURL := strings.TrimSpace(item.Link)
+		if title == "" || resultURL == "" {
+			continue
+		}
+
+		// A row with a link_token has a google.com redirect as its link, so the
+		// host of the link says nothing about the source. "domain" does.
+		siteName := strings.TrimSpace(item.Domain)
+		if siteName == "" && item.LinkToken == "" {
+			siteName = resolveWebSearchSiteName(resultURL)
+		}
+		results = append(results, webSearchResult{
+			Title:    title,
+			URL:      resultURL,
+			Snippet:  cleanWebSearchText(item.Snippet),
+			SiteName: siteName,
+		})
+	}
+	return results
+}
+
+// searchApiLanguage maps a language code to the "hl" values SearchApi accepts.
+// It rejects unknown ones, among them "zh" and most region variants ("en-GB").
+func searchApiLanguage(language string) string {
+	language = strings.ToLower(strings.ReplaceAll(strings.TrimSpace(language), "_", "-"))
+	switch language {
+	case "zh-cn", "zh-tw", "pt-br", "pt-pt", "es-419":
+		return language
+	case "zh-hant", "zh-hk", "zh-mo":
+		return "zh-tw"
+	}
+
+	base, _, _ := strings.Cut(language, "-")
+	switch base {
+	case "zh":
+		return "zh-cn"
+	case "he":
+		return "iw"
+	default:
+		return base
+	}
 }
 
 func fetchBaiduSearch(ctx context.Context, params webSearchParams, apiKey string, endpoint string, resourceType string, httpClient *http.Client) (baiduWebSearchResponse, error) {
