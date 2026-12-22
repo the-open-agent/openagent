@@ -157,10 +157,8 @@ func IsVisionModel(subType string) bool {
 		"gpt-5.3-codex",
 		"gpt-5.2", "gpt-5.2-pro", "gpt-5.2-chat", "gpt-5.2-codex",
 		"gpt-5.1", "gpt-5.1-codex", "gpt-5.1-codex-mini", "gpt-5.1-codex-max",
-		// GPT-5 series
-		"gpt-5", "gpt-5-mini", "gpt-5-nano", "gpt-5-pro",
 		// o-series (latest first)
-		"o4-mini", "o3-pro", "o3", "o1-pro", "o1",
+		"o4-mini", "o1-pro", "o1",
 		// GPT-4.1 series
 		"gpt-4.1", "gpt-4.1-mini", "gpt-4.1-nano",
 		// GPT-4o series
