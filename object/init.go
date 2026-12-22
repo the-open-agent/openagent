@@ -59,17 +59,39 @@ func newBrowserUseCloudServer() *Server {
 	}
 }
 
+func newClaudeMemServer() *Server {
+	return &Server{
+		Owner:       "admin",
+		Name:        "claude-mem",
+		CreatedTime: util.GetCurrentTime(),
+		DisplayName: "Claude-Mem",
+		Transport:   "stdio",
+		Command:     "npx",
+		Args:        []string{"-y", "claude-mem@17.18.1", "mcp"},
+		TestContent: `{"tool":"search","arguments":{"limit":5}}`,
+		IsDefault:   false,
+	}
+}
+
+func builtInServers() []*Server {
+	return []*Server{
+		newBrowserUseCloudServer(),
+		newClaudeMemServer(),
+	}
+}
+
 func initBuiltInServers() {
-	server := newBrowserUseCloudServer()
-	existing, err := getServer(server.Owner, server.Name)
-	if err != nil {
-		panic(err)
-	}
-	if existing != nil {
-		return
-	}
-	if _, err = AddServer(server); err != nil {
-		panic(err)
+	for _, server := range builtInServers() {
+		existing, err := getServer(server.Owner, server.Name)
+		if err != nil {
+			panic(err)
+		}
+		if existing != nil {
+			continue
+		}
+		if _, err = AddServer(server); err != nil {
+			panic(err)
+		}
 	}
 }
 
