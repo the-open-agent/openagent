@@ -16,6 +16,7 @@ package object
 
 import (
 	"encoding/json"
+	"reflect"
 	"testing"
 )
 
@@ -46,5 +47,65 @@ func TestBrowserUseCloudServerPreset(t *testing.T) {
 	}
 	if testCall.Tool != "list_sessions" {
 		t.Fatalf("unexpected read-only test tool: %q", testCall.Tool)
+	}
+}
+
+func TestClaudeMemServerPreset(t *testing.T) {
+	server := newClaudeMemServer()
+
+	if server.Owner != "admin" || server.Name != "claude-mem" {
+		t.Fatalf("unexpected preset identity: %s/%s", server.Owner, server.Name)
+	}
+	if server.DisplayName != "Claude-Mem" {
+		t.Fatalf("unexpected display name: %q", server.DisplayName)
+	}
+	if server.Transport != "stdio" || server.Command != "npx" {
+		t.Fatalf("unexpected stdio transport: %q %q", server.Transport, server.Command)
+	}
+	wantArgs := []string{"-y", "claude-mem@17.18.1", "mcp"}
+	if !reflect.DeepEqual(server.Args, wantArgs) {
+		t.Fatalf("unexpected args: got %#v, want %#v", server.Args, wantArgs)
+	}
+	if server.Url != "" || server.Token != "" || len(server.Env) != 0 || server.IsDefault {
+		t.Fatalf("claude-mem preset must be opt-in local stdio without URL/token/env: %+v", server)
+	}
+	if !server.IsConfigured() || !server.IsStdio() {
+		t.Fatal("claude-mem preset must be configured as a local stdio server")
+	}
+
+	cfg := server.McpConfig()
+	if cfg.Type != "stdio" || cfg.Command != "npx" || !reflect.DeepEqual(cfg.Args, wantArgs) || cfg.URL != "" || len(cfg.Env) != 0 {
+		t.Fatalf("unexpected MCP config: %+v", cfg)
+	}
+
+	var testCall struct {
+		Tool string `json:"tool"`
+	}
+	if err := json.Unmarshal([]byte(server.TestContent), &testCall); err != nil {
+		t.Fatalf("invalid test content: %v", err)
+	}
+	if testCall.Tool != "search" {
+		t.Fatalf("unexpected read-only test tool: %q", testCall.Tool)
+	}
+}
+
+func TestBuiltInServersPresets(t *testing.T) {
+	servers := builtInServers()
+	seen := make(map[string]bool, len(servers))
+	for _, server := range servers {
+		id := server.GetId()
+		if seen[id] {
+			t.Fatalf("duplicate built-in server preset: %s", id)
+		}
+		seen[id] = true
+		if server.IsDefault {
+			t.Fatalf("built-in server preset %s must be opt-in", id)
+		}
+		if !server.IsConfigured() {
+			t.Fatalf("built-in server preset %s must be configured", id)
+		}
+	}
+	if !seen["admin/browser_use_cloud"] || !seen["admin/claude-mem"] {
+		t.Fatalf("missing expected built-in server presets: %#v", seen)
 	}
 }
