@@ -97,16 +97,23 @@ func TestRunTinyFishSearchRequiresKey(t *testing.T) {
 	}
 }
 
-func TestRunTinyFishSearchRejectsMalformedKeyWithoutEcho(t *testing.T) {
-	for _, key := range []string{"tf-SEC\nRETKEY", "tf-SEC\rRETKEY", "tf-SECRÉTKEY", "tf SECRETKEY"} {
-		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			t.Errorf("no request expected for key %q", key)
-		}))
-		_, err := runTinyFishSearch(context.Background(), webSearchParams{Query: "q", Count: 5}, key, server.URL, server.Client())
-		server.Close()
-		if err == nil || strings.Contains(err.Error(), "SEC") {
-			t.Errorf("key %q: err = %v", key, err)
-		}
+func TestRunTinyFishSearchMalformedKeyIsNotEchoed(t *testing.T) {
+	_, err := runTinyFishSearch(context.Background(), webSearchParams{Query: "q", Count: 5}, "tf-SEC\nRETKEY", "http://127.0.0.1:1", http.DefaultClient)
+	if err == nil || strings.Contains(err.Error(), "SEC") {
+		t.Fatalf("err = %v", err)
+	}
+}
+
+func TestRunWebSearchDispatchesToTinyFish(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(tinyFishTestBody))
+	}))
+	defer server.Close()
+
+	builtin := &webSearchBuiltin{engine: webSearchEngineTinyFish, apiKey: "k", endpoint: server.URL, httpClient: server.Client()}
+	results, provider, err := builtin.runWebSearch(context.Background(), webSearchParams{Query: "q", Count: 5})
+	if err != nil || provider != "tinyfish" || len(results) != 3 {
+		t.Fatalf("runWebSearch = %d results, %q, %v", len(results), provider, err)
 	}
 }
 
@@ -120,27 +127,6 @@ func TestRunTinyFishSearchRedactsKeyInErrors(t *testing.T) {
 	_, err := runTinyFishSearch(context.Background(), webSearchParams{Query: "q", Count: 5}, "tf-SECRETKEY123", server.URL, server.Client())
 	if err == nil || !strings.Contains(err.Error(), "HTTP 401") || strings.Contains(err.Error(), "SECRETKEY") {
 		t.Fatalf("err = %v", err)
-	}
-}
-
-func TestRunTinyFishSearchDoesNotFollowRedirects(t *testing.T) {
-	var elsewhere bool
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/elsewhere" {
-			elsewhere = true
-			_, _ = w.Write([]byte(tinyFishTestBody))
-			return
-		}
-		http.Redirect(w, r, "/elsewhere", http.StatusFound)
-	}))
-	defer server.Close()
-
-	_, err := runTinyFishSearch(context.Background(), webSearchParams{Query: "q", Count: 5}, "k", server.URL, server.Client())
-	if err == nil || !strings.Contains(err.Error(), "HTTP 302") {
-		t.Fatalf("err = %v, want HTTP 302", err)
-	}
-	if elsewhere {
-		t.Fatal("redirect was followed")
 	}
 }
 

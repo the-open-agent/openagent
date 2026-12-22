@@ -581,13 +581,6 @@ func runTinyFishSearch(ctx context.Context, params webSearchParams, apiKey strin
 	if apiKey == "" {
 		return nil, fmt.Errorf("TinyFish search requires an API key in clientSecret")
 	}
-	// Errors reach the model; never echo a malformed key back.
-	for _, c := range apiKey {
-		if c < '!' || c > '~' {
-			return nil, fmt.Errorf("TinyFish API key contains invalid characters")
-		}
-	}
-
 	query := url.Values{}
 	query.Set("query", truncateRunes(params.Query, tinyFishMaxQueryRunes))
 	if params.Country != "" {
@@ -597,10 +590,6 @@ func runTinyFishSearch(ctx context.Context, params webSearchParams, apiKey strin
 		query.Set("language", strings.ToLower(params.Language))
 	}
 
-	// Do not follow redirects: the key header would be resent to the new location.
-	client := *httpClient
-	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
-
 	body, err := fetchWebSearchAPI(
 		ctx,
 		http.MethodGet,
@@ -608,9 +597,10 @@ func runTinyFishSearch(ctx context.Context, params webSearchParams, apiKey strin
 		query,
 		nil,
 		map[string]string{"X-API-Key": apiKey, "X-TF-Client-Name": "openagent"},
-		&client,
+		httpClient,
 	)
 	if err != nil {
+		// Error bodies reach the model; a custom providerUrl could echo the key.
 		return nil, errors.New(strings.ReplaceAll(err.Error(), apiKey, "[redacted]"))
 	}
 
