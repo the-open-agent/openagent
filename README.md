@@ -32,6 +32,8 @@
 
 ## What is OpenAgent?
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-the-open-agent-openagent-8f528e8d/badge.svg)](https://www.tensorblock.co/mcp/servers/github-the-open-agent-openagent-8f528e8d)
+
 OpenAgent is an open-source personal AI assistant that brings together powerful LLMs, your own knowledge base, and autonomous agent loops — all in one self-hostable platform. Connect any model provider, build a RAG knowledge base from your documents, and let agents browse the web, run code, and call any MCP-compatible tool on your behalf.
 
 <div align="center">
