@@ -60,7 +60,7 @@ func (p *DefaultSplitProvider) SplitText(text string) ([]string, error) {
 			emptyLineCount = 0
 		}
 
-		if line == "```" {
+		if line == "```" || (!inCodeBlock && isCodeFenceStart(line)) {
 			if inCodeBlock {
 				inCodeBlock = false
 				if codeBlockLines >= 5 {
@@ -69,7 +69,10 @@ func (p *DefaultSplitProvider) SplitText(text string) ([]string, error) {
 						currentSection.Reset()
 					}
 					sections = append(sections, codeBlock.String())
-				} else {
+				} else if codeBlock.Len() > 0 {
+					if currentSection.Len() > 0 {
+						currentSection.WriteString("\n")
+					}
 					currentSection.WriteString(codeBlock.String())
 				}
 				codeBlock.Reset()
@@ -143,7 +146,18 @@ func (p *DefaultSplitProvider) SplitText(text string) ([]string, error) {
 		sections = append(sections, currentSection.String())
 	}
 
+	// The text ended inside a code block; keep what was collected
+	if codeBlock.Len() > 0 {
+		sections = append(sections, codeBlock.String())
+	}
+
 	return sections, nil
+}
+
+// isCodeFenceStart reports whether the line opens a code block, e.g. "```" or "```python"
+func isCodeFenceStart(line string) bool {
+	info, ok := strings.CutPrefix(line, "```")
+	return ok && !strings.Contains(info, "`")
 }
 
 func isSectionSeparator(line string) bool {
