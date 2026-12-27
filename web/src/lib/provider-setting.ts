@@ -74,6 +74,10 @@ export function getOtherProviderInfo() {
         logo: `${StaticBaseUrl}/img/social_openrouter.png`,
         url: "https://openrouter.ai/",
       },
+      "TrustedRouter": {
+        logo: "https://trustedrouter.com/favicon.ico",
+        url: "https://trustedrouter.com/?utm_source=openagent",
+      },
       "Baidu Cloud": {
         logo: `${StaticBaseUrl}/img/social_baidu_cloud.png`,
         url: "https://cloud.baidu.com/",
@@ -596,6 +600,7 @@ export function getProviderTypeOptions(category) {
         {id: "Claude", name: "Claude"},
         {id: "Grok", name: "Grok"},
         {id: "OpenRouter", name: "OpenRouter"},
+        {id: "TrustedRouter", name: "TrustedRouter"},
         {id: "Baidu Cloud", name: "Baidu Cloud"},
         {id: "iFlytek", name: "iFlytek"},
         {id: "ChatGLM", name: "ChatGLM"},
@@ -837,6 +842,38 @@ export function getModelSubTypeOptions(type) {
       {id: "minimax/minimax-m3", name: "minimax/minimax-m3"},
       {id: "mistralai/mistral-medium-3-5", name: "mistralai/mistral-medium-3-5"},
       {id: "mistralai/mistral-large-2512", name: "mistralai/mistral-large-2512"},
+      {id: "meta-llama/llama-4-maverick", name: "meta-llama/llama-4-maverick"},
+      {id: "meta-llama/llama-3.3-70b-instruct", name: "meta-llama/llama-3.3-70b-instruct"},
+    ];
+  } else if (type === "TrustedRouter") {
+    return [
+      {id: "anthropic/claude-fable-5.2", name: "anthropic/claude-fable-5.2"},
+      {id: "anthropic/claude-opus-5.6", name: "anthropic/claude-opus-5.6"},
+      {id: "anthropic/claude-sonnet-5.6", name: "anthropic/claude-sonnet-5.6"},
+      {id: "anthropic/claude-haiku-5.5", name: "anthropic/claude-haiku-5.5"},
+      {id: "openai/gpt-6.3-astra", name: "openai/gpt-6.3-astra"},
+      {id: "openai/gpt-6.2-sol", name: "openai/gpt-6.2-sol"},
+      {id: "openai/gpt-6.1-terra", name: "openai/gpt-6.1-terra"},
+      {id: "openai/gpt-6-luna", name: "openai/gpt-6-luna"},
+      {id: "openai/gpt-5.3-codex", name: "openai/gpt-5.3-codex"},
+      {id: "google/gemini-3.1-pro-preview", name: "google/gemini-3.1-pro-preview"},
+      {id: "google/gemini-3.8-flash", name: "google/gemini-3.8-flash"},
+      {id: "google/gemini-3.1-flash-lite", name: "google/gemini-3.1-flash-lite"},
+      {id: "deepseek/deepseek-v4-pro", name: "deepseek/deepseek-v4-pro"},
+      {id: "deepseek/deepseek-v4.1-flash", name: "deepseek/deepseek-v4.1-flash"},
+      {id: "deepseek/deepseek-v4-flash", name: "deepseek/deepseek-v4-flash"},
+      {id: "x-ai/grok-4.7", name: "x-ai/grok-4.7"},
+      {id: "x-ai/grok-4.3", name: "x-ai/grok-4.3"},
+      {id: "qwen/qwen3.8-max", name: "qwen/qwen3.8-max"},
+      {id: "qwen/qwen3.8-flash", name: "qwen/qwen3.8-flash"},
+      {id: "moonshotai/kimi-k3.1-pro", name: "moonshotai/kimi-k3.1-pro"},
+      {id: "moonshotai/kimi-k3", name: "moonshotai/kimi-k3"},
+      {id: "z-ai/glm-5.4", name: "z-ai/glm-5.4"},
+      {id: "z-ai/glm-5.3", name: "z-ai/glm-5.3"},
+      {id: "minimax/minimax-m4", name: "minimax/minimax-m4"},
+      {id: "minimax/minimax-m3.1-flash", name: "minimax/minimax-m3.1-flash"},
+      {id: "mistralai/mistral-large-4", name: "mistralai/mistral-large-4"},
+      {id: "mistralai/mistral-5-flash", name: "mistralai/mistral-5-flash"},
       {id: "meta-llama/llama-4-maverick", name: "meta-llama/llama-4-maverick"},
       {id: "meta-llama/llama-3.3-70b-instruct", name: "meta-llama/llama-3.3-70b-instruct"},
     ];
@@ -1465,7 +1502,7 @@ export function getProviderAzureApiVersionOptions() {
 }
 
 export function getQuickSetupModelTypes() {
-  return ["OpenAI", "Claude", "Gemini", "DeepSeek", "Grok", "Ollama", "OpenRouter", "Mistral", "MiniMax", "Azure", "OpenAI Compatible", "Alibaba Cloud", "Moonshot", "Silicon Flow", "Inference.net", "Volcano Engine", "Baidu Cloud", "Amazon Bedrock", "Hugging Face", "iFlytek", "ChatGLM", "Cohere", "Baichuan", "StepFun", "Tencent Cloud", "Yi", "Writer", "Local", "OpenCode"];
+  return ["OpenAI", "Claude", "Gemini", "DeepSeek", "Grok", "Ollama", "OpenRouter", "TrustedRouter", "Mistral", "MiniMax", "Azure", "OpenAI Compatible", "Alibaba Cloud", "Moonshot", "Silicon Flow", "Inference.net", "Volcano Engine", "Baidu Cloud", "Amazon Bedrock", "Hugging Face", "iFlytek", "ChatGLM", "Cohere", "Baichuan", "StepFun", "Tencent Cloud", "Yi", "Writer", "Local", "OpenCode"];
 }
 
 export function getModelProviderMetadata(type) {
@@ -1477,6 +1514,7 @@ export function getModelProviderMetadata(type) {
     "Grok": {desc: "Grok 4.6, Grok 4.5...", needsApiKey: true, needsUrl: false, needsClientId: false, needsRegion: false, defaultSubType: "grok-4.6"},
     "Ollama": {desc: "Run models locally", needsApiKey: false, needsUrl: true, needsClientId: false, needsRegion: false, defaultSubType: "deepseek-r1:671b", urlPlaceholder: "http://localhost:11434", defaultUrl: "http://localhost:11434"},
     "OpenRouter": {desc: "100+ models unified", needsApiKey: true, needsUrl: false, needsClientId: false, needsRegion: false, defaultSubType: "anthropic/claude-opus-5"},
+    "TrustedRouter": {desc: "Claude, GPT, DeepSeek, and more", needsApiKey: true, needsUrl: false, needsClientId: false, needsRegion: false, defaultSubType: "deepseek/deepseek-v4-flash"},
     "Mistral": {desc: "Mistral Medium 3.5, Large 3...", needsApiKey: true, needsUrl: false, needsClientId: false, needsRegion: false, defaultSubType: "mistral-medium-2604"},
     "MiniMax": {desc: "MiniMax-M3, M2...", needsApiKey: true, needsUrl: false, needsClientId: false, needsRegion: false, defaultSubType: "MiniMax-M3"},
     "Azure": {desc: "Azure-hosted GPT models", needsApiKey: true, needsUrl: true, needsClientId: false, needsRegion: false, defaultSubType: "gpt-6-astra", urlPlaceholder: "https://your-resource.openai.azure.com"},
