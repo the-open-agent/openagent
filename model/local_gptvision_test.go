@@ -54,3 +54,17 @@ func TestVisionUserImageAttachment(t *testing.T) {
 		t.Fatalf("unexpected image content: %+v", got.MultiContent)
 	}
 }
+
+func TestExtractImagesURLKeepsQuery(t *testing.T) {
+	const imageURL = "http://localhost:14000/storage/objects/provider-image-built-in/admin/diagram.png?sig=0123abcd"
+	for _, message := range []string{
+		`Explain <img src="` + imageURL + `" alt="" width="100">`,
+		"Explain ![diagram](" + imageURL + ")",
+		"Explain " + imageURL + " in short",
+	} {
+		urls, _ := extractImagesURL(message)
+		if len(urls) != 1 || urls[0] != imageURL {
+			t.Errorf("extractImagesURL(%q) = %q, want %q", message, urls, imageURL)
+		}
+	}
+}
