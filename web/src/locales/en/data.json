@@ -304,6 +304,7 @@
     "API": "API",
     "API integration hint": "Use the key below with the OpenAI-compatible Base URL to call this from third-party clients.",
     "API key": "API key",
+    "Get API key from provider": "Get an API key from {{provider}}",
     "API key - Tooltip": "API key - Tooltip",
     "Access secret": "Access secret",
     "Access secret - Tooltip": "Secret key for API access authentication",

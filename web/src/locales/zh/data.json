@@ -304,6 +304,7 @@
     "API": "API",
     "API integration hint": "使用下方的密钥与 OpenAI 兼容的 Base URL，即可在第三方客户端中调用。",
     "API key": "API 密钥",
+    "Get API key from provider": "前往 {{provider}} 获取 API 密钥",
     "API key - Tooltip": "用于API访问认证的密钥",
     "Access secret": "访问密钥",
     "Access secret - Tooltip": "用于API访问认证的密钥",

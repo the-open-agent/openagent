@@ -26,6 +26,7 @@ interface BaseField {
   /** an i18n key, or a function of the record when the label depends on the type */
   labelKey?: string | ((ctx: Ctx) => string);
   label?: React.ReactNode | ((ctx: Ctx) => React.ReactNode);
+  hint?: (ctx: Ctx) => React.ReactNode;
   /** hide the row unless this returns true */
   when?: (ctx: Ctx) => boolean;
   disabled?: (ctx: Ctx) => boolean;
@@ -341,7 +342,7 @@ export function SimpleEditPage({
         required={field.required && applies(field)}
         error={errors[field.name]}
       >
-        <div data-field={field.name}>{control}</div>
+        <div data-field={field.name}>{control}{field.hint?.(ctx)}</div>
       </FormRow>
     );
   };
