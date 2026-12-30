@@ -78,23 +78,34 @@ func unsupportedListModels(providerType string) ([]string, error) {
 	return []string{}, fmt.Errorf("%s: ListModels() is not implemented", providerType)
 }
 
+// Only change the endpoint suffix. Gateways can have their own path prefixes
+// and API versions, and query parameters must follow the final path.
+func modelListPath(path string) string {
+	path = strings.TrimRight(path, "/")
+	if strings.HasSuffix(path, "/chat/completions") {
+		path = strings.TrimSuffix(path, "/chat/completions")
+	} else {
+		path = strings.TrimSuffix(path, "/models")
+	}
+	return strings.TrimRight(path, "/") + "/models"
+}
+
 func openaiCompatibleListModels(providerType string, secretKey string, url string) ([]string, error) {
+	url = strings.TrimSpace(url)
 	if url == "" {
 		return []string{}, fmt.Errorf("%s: ListModels() error: provider URL is empty", providerType)
 	}
 
-	if !strings.HasSuffix(url, "/") {
-		url += "/"
-	}
-	url += "models"
-
-	req, err := http.NewRequest("GET", url, nil)
+	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
 		return []string{}, err
 	}
-
-	if secretKey != "" {
-		req.Header.Set("Authorization", "Bearer "+strings.TrimSpace(secretKey))
+	req.URL.Path = modelListPath(req.URL.Path)
+	if req.URL.RawPath != "" {
+		req.URL.RawPath = modelListPath(req.URL.RawPath)
+	}
+	if key := strings.TrimSpace(secretKey); key != "" {
+		req.Header.Set("Authorization", "Bearer "+key)
 	}
 
 	resp, err := newListModelsHTTPClient().Do(req)
@@ -111,15 +122,25 @@ func openaiCompatibleListModels(providerType string, secretKey string, url strin
 		Data []struct {
 			ID string `json:"id"`
 		} `json:"data"`
+		Error json.RawMessage `json:"error"`
 	}
-
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
 		return []string{}, err
 	}
+	// A gateway may report a failed request in an HTTP 200 body. Its error
+	// message can echo credentials, so do not include the payload in the error.
+	if len(result.Error) > 0 && string(result.Error) != "null" {
+		return []string{}, fmt.Errorf("%s: ListModels() error: provider returned an error", providerType)
+	}
+	if result.Data == nil {
+		return []string{}, fmt.Errorf("%s: ListModels() error: missing model list", providerType)
+	}
 
-	var models []string
+	models := make([]string, 0, len(result.Data))
 	for _, m := range result.Data {
-		models = append(models, m.ID)
+		if id := strings.TrimSpace(m.ID); id != "" {
+			models = append(models, id)
+		}
 	}
 	return models, nil
 }
