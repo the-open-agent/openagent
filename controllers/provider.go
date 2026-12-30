@@ -245,7 +245,7 @@ func (c *ApiController) FetchProviderModels() {
 	}
 
 	secretKey := provider.ClientSecret
-	if secretKey == "" {
+	if secretKey == "" && provider.Type != "Xindu" {
 		secretKey = provider.ExternalApiKey
 	}
 

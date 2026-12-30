@@ -18,7 +18,7 @@ import * as ProviderSetting from "@/lib/provider-setting";
 
 // Use only curated vendor websites. A custom endpoint may be private or carry credentials.
 export function modelApiKeyLink(type: string) {
-  if (!["OpenAI", "OpenRouter", "DeepSeek", "Silicon Flow", "Inference.net"].includes(type)) {
+  if (!["OpenAI", "OpenRouter", "DeepSeek", "Silicon Flow", "Inference.net", "Xindu"].includes(type)) {
     return null;
   }
   const website = ProviderSetting.getOtherProviderInfo().Model[type]?.url;

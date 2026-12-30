@@ -202,6 +202,8 @@ func GetModelProvider(typ string, subType string, clientId string, clientSecret 
 		p, err = NewSiliconFlowProvider(subType, clientSecret, temperature, topP)
 	} else if typ == "Inference.net" {
 		p, err = NewInferenceNetProvider(subType, clientSecret, temperature, topP)
+	} else if typ == "Xindu" {
+		p, err = NewXinduProvider(subType, clientSecret, temperature, topP, frequencyPenalty, presencePenalty, inputPricePerThousandTokens, outputPricePerThousandTokens, Currency)
 	} else if typ == "Writer" {
 		p, err = NewWriterModelProvider(subType, clientSecret, temperature, topP)
 	} else if typ == "OpenCode" {
