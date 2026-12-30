@@ -25,6 +25,7 @@ import {Button} from "@/components/ui/button";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card";
 import {Input} from "@/components/ui/input";
 import {PasswordInput} from "@/components/common/PasswordInput";
+import {modelApiKeyLink} from "@/components/common/ProviderLogo";
 import {SearchableSelect} from "@/components/common/SearchableSelect";
 import * as ProviderSetting from "@/lib/provider-setting";
 import * as Setting from "@/lib/setting";
@@ -300,7 +301,7 @@ export default function QuickSetupPage() {
               </div>
             ) : null}
             {meta.needsApiKey ? (
-              <Field label={i18next.t("setup:API Key")} hint={i18next.t("setup:Your secret API key from the provider dashboard")}>
+              <Field label={i18next.t("setup:API Key")} hint={modelApiKeyLink(modelType) ?? i18next.t("setup:Your secret API key from the provider dashboard")}>
                 <PasswordInput value={apiKey} placeholder="sk-..." autoComplete="off" onChange={(e) => setApiKey(e.target.value)} />
               </Field>
             ) : null}

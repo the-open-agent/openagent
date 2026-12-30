@@ -23,7 +23,7 @@ import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/compo
 import {Input} from "@/components/ui/input";
 import {Textarea} from "@/components/ui/textarea";
 import {OpenAiCompatibleConfig} from "@/components/common/OpenAiCompatibleConfig";
-import {getProviderSubTypeSelectOptions, getProviderTypeSelectOptions} from "@/components/common/ProviderLogo";
+import {getProviderSubTypeSelectOptions, getProviderTypeSelectOptions, modelApiKeyLink} from "@/components/common/ProviderLogo";
 import {ProviderTestWidget, hasProviderTest} from "@/components/common/ProviderTestWidget";
 import {SearchableSelect} from "@/components/common/SearchableSelect";
 import {FormRow} from "@/components/crud/FormRow";
@@ -37,8 +37,8 @@ const CATEGORIES = ["Storage", "Model", "Embedding", "Blockchain", "Video", "Tex
 const CURRENCIES = ["USD", "CNY", "EUR", "JPY", "GBP", "AUD", "CAD", "CHF", "HKD", "SGD"];
 
 // the types whose API lists its models, so the sub type can be picked from the live list
-const FETCHABLE_MODEL_TYPES = ["OpenAI", "OpenRouter", "Local", "OpenAI Compatible", "Ollama", "DeepSeek", "Moonshot", "Grok", "Silicon Flow", "Inference.net", "Mistral", "StepFun"];
-const SELF_PRICED_TYPES = ["Local", "Ollama", "OpenAI Compatible"];
+const FETCHABLE_MODEL_TYPES = ["OpenAI", "OpenRouter", "Local", "OpenAI Compatible", "Ollama", "DeepSeek", "Moonshot", "Grok", "Silicon Flow", "Inference.net", "Xindu", "Mistral", "StepFun"];
+const SELF_PRICED_TYPES = ["Local", "Ollama", "OpenAI Compatible", "Xindu"];
 
 const CATEGORY_DEFAULTS: Record<string, {type: string; subType?: string}> = {
   "Storage": {type: "Local File System"},
@@ -59,10 +59,10 @@ const EMBEDDING_DEFAULT_SUB_TYPES: Record<string, string> = {
   "Azure": "text-embedding-ada-002",
 };
 
-const TEMPERATURE_TYPES = ["OpenRouter", "iFlytek", "Hugging Face", "Baidu Cloud", "MiniMax", "Gemini", "Alibaba Cloud", "Baichuan", "Volcano Engine", "DeepSeek", "StepFun", "Tencent Cloud", "Mistral", "Yi", "Silicon Flow", "Inference.net", "Ollama", "Writer"];
-const TOP_P_TYPES = ["OpenRouter", "Baidu Cloud", "Gemini", "Alibaba Cloud", "Baichuan", "Volcano Engine", "DeepSeek", "StepFun", "Tencent Cloud", "Mistral", "Yi", "Silicon Flow", "Inference.net", "Ollama", "Writer"];
+const TEMPERATURE_TYPES = ["OpenRouter", "iFlytek", "Hugging Face", "Baidu Cloud", "MiniMax", "Gemini", "Alibaba Cloud", "Baichuan", "Volcano Engine", "DeepSeek", "StepFun", "Tencent Cloud", "Mistral", "Yi", "Silicon Flow", "Inference.net", "Xindu", "Ollama", "Writer"];
+const TOP_P_TYPES = ["OpenRouter", "Baidu Cloud", "Gemini", "Alibaba Cloud", "Baichuan", "Volcano Engine", "DeepSeek", "StepFun", "Tencent Cloud", "Mistral", "Yi", "Silicon Flow", "Inference.net", "Xindu", "Ollama", "Writer"];
 // the APIs that take a temperature up to 2 instead of 1
-const WIDE_TEMPERATURE_TYPES = ["Alibaba Cloud", "Gemini", "OpenAI", "OpenRouter", "Baichuan", "DeepSeek", "StepFun", "Tencent Cloud", "Mistral", "Yi", "Inference.net", "Ollama", "Writer"];
+const WIDE_TEMPERATURE_TYPES = ["Alibaba Cloud", "Gemini", "OpenAI", "OpenRouter", "Baichuan", "DeepSeek", "StepFun", "Tencent Cloud", "Mistral", "Yi", "Inference.net", "Xindu", "Ollama", "Writer"];
 
 // OpenAI's reasoning models reject the sampling parameters
 function isOpenAiReasoningModel(subType: string) {
@@ -186,21 +186,31 @@ function SubTypeInput({record, mode, update}: {record: any; mode: EditMode; upda
   const [models, setModels] = React.useState<string[]>([]);
   const [fetching, setFetching] = React.useState(false);
 
-  // a list fetched for one type means nothing for the next
-  React.useEffect(() => setModels([]), [record.type]);
+  // A late response belongs to the endpoint and credentials it was fetched with.
+  const requestId = React.useRef(0);
+  React.useEffect(() => {
+    requestId.current++;
+    setModels([]);
+    setFetching(false);
+  }, [record.type, record.providerUrl, record.clientSecret, record.externalApiKey]);
 
-  const fetchModels = () => {
+  const fetchModels = async() => {
+    const id = ++requestId.current;
     setFetching(true);
-    ProviderBackend.getProviderModels(record).then((res: any) => {
-      if (res.status === "ok") {
-        setModels(res.data ?? []);
-        Setting.showMessage("success", i18next.t("provider:Successfully fetched models"));
-      } else {
-        Setting.showMessage("error", `${i18next.t("provider:Failed to fetch models")}: ${res.msg}`);
-      }
-    }).catch((error: any) => {
-      Setting.showMessage("error", `${i18next.t("provider:Failed to fetch models")}: ${error?.message ?? error}`);
-    }).finally(() => setFetching(false));
+    const res: any = await ProviderBackend.getProviderModels(record).catch((error: any) => ({
+      status: "error",
+      msg: error?.message ?? error,
+    }));
+    if (id !== requestId.current) {
+      return;
+    }
+    setFetching(false);
+    if (res.status === "ok") {
+      setModels(res.data ?? []);
+      Setting.showMessage("success", i18next.t("provider:Successfully fetched models"));
+    } else {
+      Setting.showMessage("error", `${i18next.t("provider:Failed to fetch models")}: ${res.msg}`);
+    }
   };
 
   const disabled = mode === "view";
@@ -235,7 +245,7 @@ function SubTypeInput({record, mode, update}: {record: any; mode: EditMode; upda
           variant="outline"
           size="icon"
           className="shrink-0"
-          disabled={disabled || fetching}
+          disabled={disabled || fetching || (record.type === "Xindu" && !record.clientSecret?.trim())}
           title={i18next.t("provider:Fetch models")}
           aria-label={i18next.t("provider:Fetch models")}
           onClick={fetchModels}
@@ -415,9 +425,12 @@ export default function ProviderEditPage() {
       name: "category",
       labelKey: "general:Category",
       options: () => CATEGORIES.map((value) => ({value, label: value})),
-      onChange: (value, _ctx, updateFields) => {
+      onChange: (value, ctx, updateFields) => {
+        if (value === ctx.record.category) {
+          return;
+        }
         const defaults = CATEGORY_DEFAULTS[value] ?? {type: ProviderSetting.getProviderTypeOptions(value)[0]?.name ?? ""};
-        updateFields({category: value, ...defaults});
+        updateFields({category: value, ...defaults, clientSecret: ""});
       },
     },
     {
@@ -437,7 +450,9 @@ export default function ProviderEditPage() {
         } else if (category === "Speech-to-Text" && value === "Alibaba Cloud") {
           subType = "fun-asr-realtime";
         }
-        updateFields(subType === undefined ? {type: value} : {type: value, subType});
+        const patch = subType === undefined ? {type: value} : {type: value, subType};
+        // A typed or masked key belongs to the previously selected service.
+        updateFields(category === "Model" && value !== ctx.record.type ? {...patch, clientSecret: ""} : patch);
       },
     },
     {
@@ -517,6 +532,8 @@ export default function ProviderEditPage() {
       name: "clientSecret",
       labelKey: (ctx) => getClientSecretLabelKey(ctx.record),
       when: (ctx) => showsClientSecret(ctx.record),
+      validate: (value, ctx) => ctx.record.type === "Xindu" && !value?.trim() ? i18next.t("setup:API Key is required") : undefined,
+      hint: (ctx) => ctx.record.category === "Model" ? modelApiKeyLink(ctx.record.type) : null,
     },
     {
       type: "number",

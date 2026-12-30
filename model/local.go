@@ -102,13 +102,9 @@ func (p *LocalModelProvider) ListModels() ([]string, error) {
 		}
 	}
 
-	if !strings.HasSuffix(url, "/") {
-		url += "/"
-	}
-
 	var models []string
 	if p.typ == "Ollama" {
-		url += "api/tags"
+		url = strings.TrimRight(url, "/") + "/api/tags"
 		req, err := http.NewRequest("GET", url, nil)
 		if err != nil {
 			return []string{}, err
