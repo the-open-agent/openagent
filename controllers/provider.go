@@ -235,19 +235,14 @@ func (c *ApiController) FetchProviderModels() {
 			if !c.requireSecretNotRedirected(provider.KeepsMaskedSecretWithNewEndpoint(dbProvider)) {
 				return
 			}
-			if provider.ClientSecret == "***" {
-				provider.ClientSecret = dbProvider.ClientSecret
-			}
+			provider.RestoreClientSecret(dbProvider)
 			if provider.ExternalApiKey == "***" {
 				provider.ExternalApiKey = dbProvider.ExternalApiKey
 			}
 		}
 	}
 
-	secretKey := provider.ClientSecret
-	if secretKey == "" {
-		secretKey = provider.ExternalApiKey
-	}
+	secretKey := provider.GetListModelsSecret()
 
 	url := provider.ProviderUrl
 

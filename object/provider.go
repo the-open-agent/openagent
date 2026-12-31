@@ -729,10 +729,32 @@ func (p *Provider) KeepsMaskedSecretWithNewEndpoint(providerDb *Provider) bool {
 		p.Region != providerDb.Region || p.CompatibleProvider != providerDb.CompatibleProvider
 }
 
-func (p *Provider) processProviderParams(providerDb *Provider) {
-	if p.ClientSecret == "***" {
-		p.ClientSecret = providerDb.ClientSecret
+const aiapiNetworkProviderType = "AI API (aiapi.network)"
+
+// RestoreClientSecret replaces a masked ("***") client secret with the one saved in providerDb.
+// AI API (aiapi.network) does not take over a key that was saved for another provider type.
+func (p *Provider) RestoreClientSecret(providerDb *Provider) {
+	if p.ClientSecret != "***" {
+		return
 	}
+	if p.Type == aiapiNetworkProviderType && providerDb.Type != p.Type {
+		p.ClientSecret = ""
+		return
+	}
+	p.ClientSecret = providerDb.ClientSecret
+}
+
+// GetListModelsSecret returns the key for listing the provider's models: the client secret, or the
+// External API key when it is empty. AI API (aiapi.network) only gets its own key.
+func (p *Provider) GetListModelsSecret() string {
+	if p.ClientSecret == "" && p.Type != aiapiNetworkProviderType {
+		return p.ExternalApiKey
+	}
+	return p.ClientSecret
+}
+
+func (p *Provider) processProviderParams(providerDb *Provider) {
+	p.RestoreClientSecret(providerDb)
 	if p.UserKey == "***" {
 		p.UserKey = providerDb.UserKey
 	}
