@@ -150,6 +150,10 @@ export function getOtherProviderInfo() {
         logo: "https://inference.net/favicon.ico",
         url: "https://inference.net/",
       },
+      "AI API (aiapi.network)": {
+        logo: "https://aiapi.network/icon.svg",
+        url: "https://aiapi.network/",
+      },
       "Writer": {
         logo: `${StaticBaseUrl}/img/social_writer.png`,
         url: "https://writer.com",
@@ -616,6 +620,7 @@ export function getProviderTypeOptions(category) {
         {id: "Yi", name: "Yi"},
         {id: "Silicon Flow", name: "Silicon Flow"},
         {id: "Inference.net", name: "Inference.net"},
+        {id: "AI API (aiapi.network)", name: "AI API (aiapi.network)"},
         {id: "Writer", name: "Writer"},
         {id: "OpenCode", name: "OpenCode"},
       ]
@@ -1278,6 +1283,12 @@ export function getModelSubTypeOptions(type) {
       {id: "glm-5.3-flash", name: "glm-5.3-flash"},
       {id: "inference-net/schematron-v2-turbo", name: "inference-net/schematron-v2-turbo"},
     ];
+  } else if (type === "AI API (aiapi.network)") {
+    return [
+      {id: "deepseek-v4.1-flash", name: "deepseek-v4.1-flash"},
+      {id: "glm-5.3-flash", name: "glm-5.3-flash"},
+      {id: "gpt-6.1-terra", name: "gpt-6.1-terra"},
+    ];
   } else if (type === "Grok") {
     return [
       {id: "grok-4.6", name: "grok-4.6"},
@@ -1465,7 +1476,7 @@ export function getProviderAzureApiVersionOptions() {
 }
 
 export function getQuickSetupModelTypes() {
-  return ["OpenAI", "Claude", "Gemini", "DeepSeek", "Grok", "Ollama", "OpenRouter", "Mistral", "MiniMax", "Azure", "OpenAI Compatible", "Alibaba Cloud", "Moonshot", "Silicon Flow", "Inference.net", "Volcano Engine", "Baidu Cloud", "Amazon Bedrock", "Hugging Face", "iFlytek", "ChatGLM", "Cohere", "Baichuan", "StepFun", "Tencent Cloud", "Yi", "Writer", "Local", "OpenCode"];
+  return ["OpenAI", "Claude", "Gemini", "DeepSeek", "Grok", "Ollama", "OpenRouter", "Mistral", "MiniMax", "Azure", "OpenAI Compatible", "Alibaba Cloud", "Moonshot", "Silicon Flow", "Inference.net", "AI API (aiapi.network)", "Volcano Engine", "Baidu Cloud", "Amazon Bedrock", "Hugging Face", "iFlytek", "ChatGLM", "Cohere", "Baichuan", "StepFun", "Tencent Cloud", "Yi", "Writer", "Local", "OpenCode"];
 }
 
 export function getModelProviderMetadata(type) {
@@ -1485,6 +1496,7 @@ export function getModelProviderMetadata(type) {
     "Moonshot": {desc: "Kimi K3, Kimi K2.7 Code...", needsApiKey: true, needsUrl: false, needsClientId: false, needsRegion: false, defaultSubType: "kimi-k3"},
     "Silicon Flow": {desc: "DeepSeek, Qwen, and more", needsApiKey: true, needsUrl: false, needsClientId: false, needsRegion: false, defaultSubType: "deepseek-ai/DeepSeek-V3.2"},
     "Inference.net": {desc: "Kimi, DeepSeek, GLM, and more", needsApiKey: true, needsUrl: false, needsClientId: false, needsRegion: false, defaultSubType: "deepseek-v4.1-flash-1017"},
+    "AI API (aiapi.network)": {desc: "DeepSeek, GLM, GPT, and more", needsApiKey: true, needsUrl: false, needsClientId: false, needsRegion: false, defaultSubType: "deepseek-v4.1-flash"},
     "Volcano Engine": {desc: "ByteDance AI platform", needsApiKey: true, needsUrl: false, needsClientId: false, needsRegion: false, defaultSubType: "doubao-seed-2-1-pro-260915"},
     "Baidu Cloud": {desc: "ERNIE Bot models", needsApiKey: true, needsUrl: false, needsClientId: false, needsRegion: false, defaultSubType: "ernie-5.0"},
     "Amazon Bedrock": {desc: "Claude, GPT, Nova on AWS", needsApiKey: true, needsUrl: false, needsClientId: true, needsRegion: true, defaultSubType: "global.anthropic.claude-opus-5"},
