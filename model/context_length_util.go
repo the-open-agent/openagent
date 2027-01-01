@@ -86,7 +86,7 @@ func getContextLength(typ string) int {
 	} else if strings.Contains(typ, "qwen") {
 		if strings.Contains(typ, "qwen-long") {
 			return 10000000
-		} else if strings.Contains(typ, "qwen3.8") || strings.Contains(typ, "qwen3.7") {
+		} else if strings.Contains(typ, "qwen4") || strings.Contains(typ, "qwen3.8") || strings.Contains(typ, "qwen3.7") {
 			return 1000000
 		} else if strings.Contains(typ, "qwen3.6") || strings.Contains(typ, "qwen3.5") {
 			// The commercial models of these series take 1M tokens, the open-source ones take 256K
@@ -294,7 +294,7 @@ func getContextLength(typ string) int {
 		}
 		return 262144
 	} else if strings.Contains(typ, "glm") {
-		if strings.Contains(typ, "glm-5.3") || strings.Contains(typ, "glm-5-3") || strings.Contains(typ, "glm-5.2") || strings.Contains(typ, "glm-5-2") || strings.Contains(typ, "glm-4-long") {
+		if strings.Contains(typ, "glm-5.4") || strings.Contains(typ, "glm-5.3") || strings.Contains(typ, "glm-5-3") || strings.Contains(typ, "glm-5.2") || strings.Contains(typ, "glm-5-2") || strings.Contains(typ, "glm-4-long") {
 			return 1048576
 		} else if strings.Contains(typ, "glm-5") || strings.Contains(typ, "glm-4.7") || strings.Contains(typ, "glm-4-7") || strings.Contains(typ, "glm-4.6") {
 			return 204800

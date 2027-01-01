@@ -150,6 +150,10 @@ export function getOtherProviderInfo() {
         logo: "https://inference.net/favicon.ico",
         url: "https://inference.net/",
       },
+      "QuickSilver Pro": {
+        logo: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='m' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23FFFFFF'/%3E%3Cstop offset='0.52' stop-color='%23B8C1CB'/%3E%3Cstop offset='1' stop-color='%23F7FAFC'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='24' height='24' rx='5' fill='%23050608'/%3E%3Cpath d='M13 10V3L4 14h7v7l9-11h-7z' fill='url(%23m)'/%3E%3C/svg%3E",
+        url: "https://quicksilverpro.io/",
+      },
       "Writer": {
         logo: `${StaticBaseUrl}/img/social_writer.png`,
         url: "https://writer.com",
@@ -616,6 +620,7 @@ export function getProviderTypeOptions(category) {
         {id: "Yi", name: "Yi"},
         {id: "Silicon Flow", name: "Silicon Flow"},
         {id: "Inference.net", name: "Inference.net"},
+        {id: "QuickSilver Pro", name: "QuickSilver Pro"},
         {id: "Writer", name: "Writer"},
         {id: "OpenCode", name: "OpenCode"},
       ]
@@ -1278,6 +1283,15 @@ export function getModelSubTypeOptions(type) {
       {id: "glm-5.3-flash", name: "glm-5.3-flash"},
       {id: "inference-net/schematron-v2-turbo", name: "inference-net/schematron-v2-turbo"},
     ];
+  } else if (type === "QuickSilver Pro") {
+    return [
+      {id: "deepseek-v4.1-flash-1214", name: "deepseek-v4.1-flash-1214"},
+      {id: "glm-5.4", name: "glm-5.4"},
+      {id: "gpt-6.2-sol", name: "gpt-6.2-sol"},
+      {id: "kimi-k3.1-pro", name: "kimi-k3.1-pro"},
+      {id: "qwen4-max", name: "qwen4-max"},
+      {id: "qwen4-35b-a3b", name: "qwen4-35b-a3b"},
+    ];
   } else if (type === "Grok") {
     return [
       {id: "grok-4.6", name: "grok-4.6"},
@@ -1465,7 +1479,7 @@ export function getProviderAzureApiVersionOptions() {
 }
 
 export function getQuickSetupModelTypes() {
-  return ["OpenAI", "Claude", "Gemini", "DeepSeek", "Grok", "Ollama", "OpenRouter", "Mistral", "MiniMax", "Azure", "OpenAI Compatible", "Alibaba Cloud", "Moonshot", "Silicon Flow", "Inference.net", "Volcano Engine", "Baidu Cloud", "Amazon Bedrock", "Hugging Face", "iFlytek", "ChatGLM", "Cohere", "Baichuan", "StepFun", "Tencent Cloud", "Yi", "Writer", "Local", "OpenCode"];
+  return ["OpenAI", "Claude", "Gemini", "DeepSeek", "Grok", "Ollama", "OpenRouter", "Mistral", "MiniMax", "Azure", "OpenAI Compatible", "Alibaba Cloud", "Moonshot", "Silicon Flow", "Inference.net", "QuickSilver Pro", "Volcano Engine", "Baidu Cloud", "Amazon Bedrock", "Hugging Face", "iFlytek", "ChatGLM", "Cohere", "Baichuan", "StepFun", "Tencent Cloud", "Yi", "Writer", "Local", "OpenCode"];
 }
 
 export function getModelProviderMetadata(type) {
@@ -1485,6 +1499,7 @@ export function getModelProviderMetadata(type) {
     "Moonshot": {desc: "Kimi K3, Kimi K2.7 Code...", needsApiKey: true, needsUrl: false, needsClientId: false, needsRegion: false, defaultSubType: "kimi-k3"},
     "Silicon Flow": {desc: "DeepSeek, Qwen, and more", needsApiKey: true, needsUrl: false, needsClientId: false, needsRegion: false, defaultSubType: "deepseek-ai/DeepSeek-V3.2"},
     "Inference.net": {desc: "Kimi, DeepSeek, GLM, and more", needsApiKey: true, needsUrl: false, needsClientId: false, needsRegion: false, defaultSubType: "deepseek-v4.1-flash-1017"},
+    "QuickSilver Pro": {desc: "DeepSeek, GLM, GPT, and more", needsApiKey: true, needsUrl: false, needsClientId: false, needsRegion: false, defaultSubType: "deepseek-v4.1-flash-1214"},
     "Volcano Engine": {desc: "ByteDance AI platform", needsApiKey: true, needsUrl: false, needsClientId: false, needsRegion: false, defaultSubType: "doubao-seed-2-1-pro-260915"},
     "Baidu Cloud": {desc: "ERNIE Bot models", needsApiKey: true, needsUrl: false, needsClientId: false, needsRegion: false, defaultSubType: "ernie-5.0"},
     "Amazon Bedrock": {desc: "Claude, GPT, Nova on AWS", needsApiKey: true, needsUrl: false, needsClientId: true, needsRegion: true, defaultSubType: "global.anthropic.claude-opus-5"},
