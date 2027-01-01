@@ -33,7 +33,8 @@ func extractImagesURL(message string) ([]string, string) {
 	br := regexp.MustCompile(`<br\s*/?>`)
 	message = br.ReplaceAllString(message, " ")
 
-	imgURL := regexp.MustCompile(`http[s]?://\S+\.(jpg|jpeg|png|gif|webp)`)
+	// The query belongs to the URL: a stored image is only served with its signature (?sig=...).
+	imgURL := regexp.MustCompile(`http[s]?://\S+\.(jpg|jpeg|png|gif|webp)([?&][^\s"'<>)]*)?`)
 	urls := imgURL.FindAllString(message, -1)
 	quote := regexp.MustCompile(`\"$`)
 	for i, url := range urls {
