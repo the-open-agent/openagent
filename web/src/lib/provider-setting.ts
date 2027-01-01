@@ -150,6 +150,10 @@ export function getOtherProviderInfo() {
         logo: "https://inference.net/favicon.ico",
         url: "https://inference.net/",
       },
+      "Anubis Router": {
+        logo: "https://anubisrouter.com/favicon.ico",
+        url: "https://anubisrouter.com/",
+      },
       "Writer": {
         logo: `${StaticBaseUrl}/img/social_writer.png`,
         url: "https://writer.com",
@@ -616,6 +620,7 @@ export function getProviderTypeOptions(category) {
         {id: "Yi", name: "Yi"},
         {id: "Silicon Flow", name: "Silicon Flow"},
         {id: "Inference.net", name: "Inference.net"},
+        {id: "Anubis Router", name: "Anubis Router"},
         {id: "Writer", name: "Writer"},
         {id: "OpenCode", name: "OpenCode"},
       ]
@@ -1278,6 +1283,16 @@ export function getModelSubTypeOptions(type) {
       {id: "glm-5.3-flash", name: "glm-5.3-flash"},
       {id: "inference-net/schematron-v2-turbo", name: "inference-net/schematron-v2-turbo"},
     ];
+  } else if (type === "Anubis Router") {
+    return [
+      {id: "google/gemini-3.8-flash", name: "google/gemini-3.8-flash"},
+      {id: "google/gemini-4-hydrogen", name: "google/gemini-4-hydrogen"},
+      {id: "z-ai/glm-5.3-flash", name: "z-ai/glm-5.3-flash"},
+      {id: "anthropic/claude-haiku-5.5", name: "anthropic/claude-haiku-5.5"},
+      {id: "anthropic/claude-sonnet-5.5", name: "anthropic/claude-sonnet-5.5"},
+      {id: "openai/gpt-6.1-sol", name: "openai/gpt-6.1-sol"},
+      {id: "qwen/qwen3.8-flash", name: "qwen/qwen3.8-flash"},
+    ];
   } else if (type === "Grok") {
     return [
       {id: "grok-4.6", name: "grok-4.6"},
@@ -1465,7 +1480,7 @@ export function getProviderAzureApiVersionOptions() {
 }
 
 export function getQuickSetupModelTypes() {
-  return ["OpenAI", "Claude", "Gemini", "DeepSeek", "Grok", "Ollama", "OpenRouter", "Mistral", "MiniMax", "Azure", "OpenAI Compatible", "Alibaba Cloud", "Moonshot", "Silicon Flow", "Inference.net", "Volcano Engine", "Baidu Cloud", "Amazon Bedrock", "Hugging Face", "iFlytek", "ChatGLM", "Cohere", "Baichuan", "StepFun", "Tencent Cloud", "Yi", "Writer", "Local", "OpenCode"];
+  return ["OpenAI", "Claude", "Gemini", "DeepSeek", "Grok", "Ollama", "OpenRouter", "Mistral", "MiniMax", "Azure", "OpenAI Compatible", "Alibaba Cloud", "Moonshot", "Silicon Flow", "Inference.net", "Anubis Router", "Volcano Engine", "Baidu Cloud", "Amazon Bedrock", "Hugging Face", "iFlytek", "ChatGLM", "Cohere", "Baichuan", "StepFun", "Tencent Cloud", "Yi", "Writer", "Local", "OpenCode"];
 }
 
 export function getModelProviderMetadata(type) {
@@ -1485,6 +1500,7 @@ export function getModelProviderMetadata(type) {
     "Moonshot": {desc: "Kimi K3, Kimi K2.7 Code...", needsApiKey: true, needsUrl: false, needsClientId: false, needsRegion: false, defaultSubType: "kimi-k3"},
     "Silicon Flow": {desc: "DeepSeek, Qwen, and more", needsApiKey: true, needsUrl: false, needsClientId: false, needsRegion: false, defaultSubType: "deepseek-ai/DeepSeek-V3.2"},
     "Inference.net": {desc: "Kimi, DeepSeek, GLM, and more", needsApiKey: true, needsUrl: false, needsClientId: false, needsRegion: false, defaultSubType: "deepseek-v4.1-flash-1017"},
+    "Anubis Router": {desc: "Gemini, Claude, GPT, and more", needsApiKey: true, needsUrl: false, needsClientId: false, needsRegion: false, defaultSubType: "google/gemini-3.8-flash"},
     "Volcano Engine": {desc: "ByteDance AI platform", needsApiKey: true, needsUrl: false, needsClientId: false, needsRegion: false, defaultSubType: "doubao-seed-2-1-pro-260915"},
     "Baidu Cloud": {desc: "ERNIE Bot models", needsApiKey: true, needsUrl: false, needsClientId: false, needsRegion: false, defaultSubType: "ernie-5.0"},
     "Amazon Bedrock": {desc: "Claude, GPT, Nova on AWS", needsApiKey: true, needsUrl: false, needsClientId: true, needsRegion: true, defaultSubType: "global.anthropic.claude-opus-5"},
